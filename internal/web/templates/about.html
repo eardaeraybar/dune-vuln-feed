@@ -1,0 +1,61 @@
+{{template "top" .}}
+      <div class="page-head">
+        <div>
+          <h1>About Dune</h1>
+          <p class="lede">How CVEs are classified and scored, and where the data comes from.</p>
+        </div>
+      </div>
+      <div class="about-page">
+      <section class="card">
+        <h2>High Risk</h2>
+        <p>Dune tracks vulnerabilities that are being exploited, or are about to be, and tells you when something you run is affected.
+          A CVE is <strong>high risk</strong> when any of these holds:</p>
+        <ul>
+          <li>it is in the CISA Known Exploited Vulnerabilities catalog;</li>
+          <li>another trusted source reports exploitation in the wild (Google Project Zero, ENISA EUVD, the ENISA and CIRCL known-exploited catalogs, Microsoft "Exploited: Yes", CISA SSVC "active", or the vendor's own PSIRT advisory — Palo Alto Networks, Fortinet, Cisco);</li>
+          <li>its EPSS probability of exploitation in the next 30 days is at least 50%;</li>
+          <li>its CVSS base score is at least 9.0 and a public proof of concept or exploit exists;</li>
+          <li>an analyst marked it manually, with a stated reason.</li>
+        </ul>
+        <p>Alerts fire on changes only: a CVE becomes high risk, lands in KEV, is reported exploited in the wild, gets a public PoC or exploit, jumps in EPSS, changes CVSS, or gets a patch reference.</p>
+      </section>
+      <section class="card" id="score">
+        <h2>Dune Score</h2>
+        <p>Every CVE gets a 0–100 score to rank what to fix first. Each CVE page shows how its points add up.</p>
+        <div class="table-wrap"><table class="stacked">
+          <thead><tr><th>Component</th><th class="c-num">Max</th><th>Points</th></tr></thead>
+          <tbody>
+            <tr><td class="about-key">Exploitation</td><td class="c-num" data-label="Max">40</td><td>CISA KEV or another exploited-in-the-wild report 40; weaponised exploit (Exploit-DB, Metasploit) 30; public proof of concept 20; Nuclei template +5 (capped at 40)</td></tr>
+            <tr><td class="about-key">Likelihood (EPSS)</td><td class="c-num" data-label="Max">25</td><td>EPSS ≥ 50%: 25, ≥ 20%: 20, ≥ 10%: 15, ≥ 5%: 10, ≥ 1%: 5; or by rank among all CVEs (percentile) ≥ 99%: 15, ≥ 95%: 10, ≥ 90%: 5 (the higher wins)</td></tr>
+            <tr><td class="about-key">Severity (CVSS)</td><td class="c-num" data-label="Max">25</td><td>CVSS base score × 2.5, rounded</td></tr>
+            <tr><td class="about-key">Automatable</td><td class="c-num" data-label="Max">5</td><td>CISA SSVC says exploitation can be automated</td></tr>
+            <tr><td class="about-key">No fix yet</td><td class="c-num" data-label="Max">5</td><td>Only when a vendor says no fix is available or planned (CSAF <code>none_available</code> / <code>no_fix_planned</code>). A Linux distribution's "will not fix" (Red Hat, SUSE, Ubuntu) does not count: upstream may have fixed it. No evidence either way is "unknown" and scores 0</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section class="card">
+        <h2>Sources and Licences</h2>
+        <div class="table-wrap"><table class="stacked">
+          <thead><tr><th>Source</th><th>Used for</th><th>Terms</th></tr></thead>
+          <tbody>
+            <tr><td class="about-key"><a href="https://nvd.nist.gov/developers">NVD API 2.0</a></td><td>Descriptions, CVSS, CWE, CPE vendors/products, references</td><td>Public domain (U.S. government). This product uses the NVD API but is not endorsed or certified by the NVD.</td></tr>
+            <tr><td class="about-key"><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a></td><td>Known exploitation, due dates, ransomware use</td><td>Public domain (U.S. government)</td></tr>
+            <tr><td class="about-key"><a href="https://www.first.org/epss/">FIRST EPSS</a></td><td>Exploitation probability and percentile, daily</td><td>Free to use; cite FIRST.org</td></tr>
+            <tr><td class="about-key"><a href="https://github.com/nomi-sec/PoC-in-GitHub">PoC-in-GitHub</a></td><td>Public proof-of-concept repositories</td><td>Index of public GitHub repositories; PoC code is unverified and may be malicious</td></tr>
+            <tr><td class="about-key"><a href="https://github.com/CVEProject/cvelistV5">CVE List V5</a> and <a href="https://github.com/cisagov/vulnrichment">CISA Vulnrichment</a></td><td>CNA records before NVD analysis; SSVC decisions</td><td>CVE Terms of Use; Vulnrichment CC0</td></tr>
+            <tr><td class="about-key"><a href="https://osv.dev/">OSV</a> (incl. GitHub Advisory Database)</td><td>Affected packages and fixed versions</td><td>CC-BY 4.0 (per ecosystem; see OSV)</td></tr>
+            <tr><td class="about-key"><a href="https://github.com/ossf/malicious-packages">OpenSSF Malicious Packages</a>, via OSV</td><td>Harmful packages and versions (see <a href="/supply-chain">Supply chain</a>)</td><td>Apache 2.0</td></tr>
+            <tr><td class="about-key">Vendor CSAF / VEX: Microsoft, Red Hat, SUSE, Ubuntu, Siemens, CISA ICS; national CERTs NCSC-NL and BSI CERT-Bund</td><td>Vendor advisories and fix status</td><td>Publisher terms; links and status only</td></tr>
+            <tr><td class="about-key"><a href="https://msrc.microsoft.com/update-guide">Microsoft Security Update Guide</a></td><td>Advisories (CSAF), "Exploited: Yes"</td><td>Microsoft terms; links and flags only</td></tr>
+            <tr><td class="about-key"><a href="https://euvd.enisa.europa.eu/">ENISA EUVD</a></td><td>EUVD ids, exploited list</td><td>ENISA, with attribution</td></tr>
+            <tr><td class="about-key">ENISA (EU CSIRTs network) and CIRCL known-exploited catalogs, via <a href="https://vulnerability.circl.lu/kev-catalogs">CIRCL Vulnerability-Lookup</a></td><td>In-the-wild exploitation, confirmed entries only</td><td>ENISA, with attribution; CIRCL CC0</td></tr>
+            <tr><td class="about-key"><a href="https://googleprojectzero.blogspot.com/p/0day.html">Project Zero 0day In the Wild</a></td><td>In-the-wild exploitation</td><td>Facts and link only</td></tr>
+            <tr><td class="about-key">Exploit-DB, Metasploit, Nuclei templates</td><td>Public exploits, modules and scanner templates</td><td>Links only; no exploit code is stored</td></tr>
+            <tr><td class="about-key">Palo Alto Networks, Fortinet, Cisco PSIRT</td><td>Vendor advisories, CVE ids, the vendor's exploitation statement</td><td>Titles, links and status only</td></tr>
+            <tr><td class="about-key">JVN, CERT/CC, CERT-FR, MS-ISAC, Full Disclosure</td><td>Early warnings (see <a href="/news">Early warnings</a>)</td><td>Titles and links only</td></tr>
+          </tbody>
+        </table></div>
+        <p class="muted">Proof-of-concept links point to third-party code that Dune has not reviewed. Do not run it outside an isolated lab.</p>
+      </section>
+      </div>
+{{template "bottom" .}}

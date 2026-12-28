@@ -1,0 +1,137 @@
+{{template "top" .}}
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/account">Alerts</a> <span aria-hidden="true">/</span> <span>{{if .Sub.ID}}{{.Sub.Name}}{{else}}New{{end}}</span></nav>
+      <div class="page-head">
+        <div>
+          <h1>{{if not .CanEdit}}Alert{{else if .Sub.ID}}Edit Alert{{else}}New Alert{{end}}</h1>
+          <p class="lede">{{if .CanEdit}}Pick what to watch and where the message goes. Every filter you set must match.{{else}}View only: alerts are managed by admins.{{end}}</p>
+        </div>
+      </div>
+      {{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+      <form method="post" action="{{if .Sub.ID}}/subscriptions/{{.Sub.ID}}{{else}}/subscriptions{{end}}" class="alert-form" id="alert-form">
+        <fieldset class="form-lock"{{if not .CanEdit}} disabled{{end}}>
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <div class="alert-main">
+          {{if not .Sub.ID}}
+          <section class="presets js-only" aria-label="Templates">
+            <span class="muted small">Start from</span>
+            <button type="button" class="preset" data-preset="exploited">Exploited in the wild</button>
+            <button type="button" class="preset" data-preset="critical">Critical with exploit</button>
+            <button type="button" class="preset" data-preset="edge">Edge devices</button>
+          </section>
+          {{end}}
+
+          <section class="card step">
+            <header class="step-head"><span class="step-num">1</span><div><h2>Name</h2><p class="muted small">Shown at the top of every message.</p></div></header>
+            <div class="step-body">
+              <input name="name" value="{{.Sub.Name}}" required maxlength="100" placeholder="e.g. Edge devices — exploited" aria-label="Alert name" class="input-lg">
+              {{if .Sub.ID}}<label class="switch"><input type="checkbox" name="active" value="1" {{if .Sub.Active}}checked{{end}}><span class="track" aria-hidden="true"></span><span><strong>Active</strong><small class="muted">Paused alerts send nothing.</small></span></label>{{end}}
+            </div>
+          </section>
+
+          <section class="card step">
+            <header class="step-head"><span class="step-num">2</span><div><h2>What to Watch</h2><p class="muted small">All optional. Leave everything empty to watch every CVE.</p></div></header>
+            <div class="step-body">
+              <label class="switch"><input type="checkbox" name="inventory" value="1" {{if .Sub.Filters.Inventory}}checked{{end}}><span class="track" aria-hidden="true"></span><span><strong>Only my inventory</strong><small class="muted">{{if .InventoryCount}}CVEs that affect one of the {{thousands .InventoryCount}} items in <a href="/inventory">your inventory</a>.{{else}}Your <a href="/inventory">inventory</a> is empty: import an SBOM, lockfile or CSV first.{{end}}</small></span></label>
+              <label>Vendors <input name="vendors" value="{{join .Sub.Filters.Vendors}}" placeholder="microsoft, fortinet, paloaltonetworks" autocomplete="off" list="dl-vendors">
+                <small class="hint">Comma-separated, as in the vendor page address (/vendor/<em>name</em>). Start typing for suggestions.</small></label>
+              <datalist id="dl-vendors">{{range .VendorNames}}<option value="{{.}}">{{end}}</datalist>
+              <datalist id="dl-products">{{range .ProductNames}}<option value="{{.}}">{{end}}</datalist>
+              <div class="grid-2">
+                <label>Products <input name="products" value="{{join .Sub.Filters.Products}}" placeholder="exchange, fortios, npm:tar" autocomplete="off" list="dl-products">
+                  <small class="hint">A name matches products that start with it (“exchange” → exchange_server). Packages: <em>ecosystem:name</em>, exact.</small></label>
+                <label>Keywords <input name="keywords" value="{{join .Sub.Filters.Keywords}}" placeholder="remote code execution" autocomplete="off"></label>
+              </div>
+              <label>Exclude <input name="exclude" value="{{join .Sub.Filters.Exclude}}" placeholder="HID:, Bluetooth:" autocomplete="off">
+                <small class="hint">Comma-separated. CVEs with one of these words in the title are left out, whatever else matches.</small></label>
+              <div class="grid-2">
+                <fieldset class="seg-field"><legend>Minimum CVSS</legend>
+                  <div class="seg">{{range .CVSSLevels}}<label><input type="radio" name="min_cvss" value="{{.Value}}" {{if .Checked}}checked{{end}}><span>{{.Label}}</span></label>{{end}}</div>
+                </fieldset>
+                <fieldset class="seg-field"><legend>Minimum EPSS</legend>
+                  <div class="epss-row">
+                    <div class="seg js-only" id="epss-levels"><button type="button" data-pct="">Any</button><button type="button" data-pct="1">1%+</button><button type="button" data-pct="10">10%+</button><button type="button" data-pct="50">50%+</button></div>
+                    <span class="pct-input"><input type="number" name="min_epss_pct" value="{{.MinEPSS}}" min="0" max="100" step="any" inputmode="decimal" placeholder="Other" autocomplete="off" aria-label="Minimum EPSS in percent; empty means any"><span aria-hidden="true">%</span></span>
+                  </div>
+                  <small class="hint">Chance of exploitation in the next 30 days.</small>
+                </fieldset>
+              </div>
+              <div class="grid-2">
+                <label class="switch"><input type="checkbox" name="kev_only" value="1" {{if .Sub.Filters.KEVOnly}}checked{{end}}><span class="track" aria-hidden="true"></span><span><strong>Only CISA KEV</strong><small class="muted">Known exploited vulnerabilities</small></span></label>
+                <label class="switch"><input type="checkbox" name="require_exploit" value="1" {{if .Sub.Filters.RequireExploit}}checked{{end}}><span class="track" aria-hidden="true"></span><span><strong>Has PoC or exploit</strong><small class="muted">Public code exists</small></span></label>
+              </div>
+            </div>
+          </section>
+
+          <section class="card step">
+            <header class="step-head"><span class="step-num">3</span><div><h2>Events</h2><p class="muted small">Which changes send a message. Select none to get all of them except “New CVE”, which is sent only when selected.</p></div></header>
+            <div class="step-body">
+              <div class="toggle-chips">{{range .EventTypes}}<label class="tchip"><input type="checkbox" name="event_types" value="{{.Value}}" {{if .Checked}}checked{{end}}><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{{.Label}}</span></label>{{end}}</div>
+              <p class="muted small step-note">EPSS jump: EPSS rises by at least 20 percentage points within 7 days and reaches 10% or more, e.g. from 5% to 25%. Not sent for CVEs already in CISA KEV or reported as exploited. Malicious package: needs “Only my inventory”, and ignores CVSS, EPSS and vendor filters.</p>
+            </div>
+          </section>
+
+          <section class="card step">
+            <header class="step-head"><span class="step-num">4</span><div><h2>Delivery</h2><p class="muted small">Where and how often.</p></div></header>
+            <div class="step-body">
+              <fieldset class="card-radios"><legend>Channel</legend>
+                {{range .Channels}}<label class="rcard"><input type="radio" name="channel" value="{{.Value}}" {{if .Checked}}checked{{end}}>
+                  <span class="rcard-icon" aria-hidden="true"><svg viewBox="0 0 24 24">{{if eq .Value "slack"}}<path d="M9 3 7 21M17 3l-2 18M3.5 8.5h18M2.5 15.5h18"/>{{else if eq .Value "teams"}}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/>{{else}}<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>{{end}}</svg></span>
+                  <span class="rcard-text"><strong>{{.Label}}</strong><small>{{.Hint}}</small></span></label>{{end}}
+              </fieldset>
+              <label>Webhook URL{{if and .MaskedTarget .CanEdit}} <span class="muted">Leave empty to keep {{.MaskedTarget}}</span>{{end}}
+                <input name="target" value="{{if .CanEdit}}{{.TargetInput}}{{else}}{{.MaskedTarget}}{{end}}" placeholder="https://hooks.slack.com/services/…" maxlength="2048" autocomplete="off" id="target"
+                  data-slack="https://hooks.slack.com/services/…" data-teams="https://…logic.azure.com/workflows/…" data-webhook="https://example.com/dune-hook">
+                <small class="hint" id="target-hint" data-slack="Slack → Apps → Incoming Webhooks → Add to channel." data-teams="Teams channel → Workflows → “Post to a channel when a webhook request is received”." data-webhook="HTTPS only. Requests are signed with X-Dune-Signature; the secret is shown once after saving.">Only https URLs are accepted.</small></label>
+              <fieldset class="card-radios"><legend>Frequency</legend>
+                {{range .Frequencies}}<label class="rcard compact"><input type="radio" name="frequency" value="{{.Value}}" {{if .Checked}}checked{{end}}>
+                  <span class="rcard-text"><strong>{{.Label}}</strong><small>{{.Hint}}</small></span></label>{{end}}
+              </fieldset>
+            </div>
+          </section>
+        </div>
+
+        <aside class="alert-side">
+          <div class="card summary" aria-live="polite">
+            <p class="eyebrow">Summary</p>
+            <h3 id="sum-name">{{with .Sub.Name}}{{.}}{{else}}Untitled Alert{{end}}</h3>
+            <dl class="sum-list">
+              <dt>Watches</dt><dd id="sum-watch">{{if .Sub.Filters.Inventory}}My inventory {{end}}{{if or .Sub.Filters.Vendors .Sub.Filters.Products .Sub.Filters.Keywords}}{{join .Sub.Filters.Vendors}} {{join .Sub.Filters.Products}} {{join .Sub.Filters.Keywords}}{{else}}Every CVE{{end}}</dd>
+              <dt>Only when</dt><dd id="sum-cond">—</dd>
+              <dt>Events</dt><dd id="sum-events">{{if .Sub.Filters.EventTypes}}{{len .Sub.Filters.EventTypes}} selected{{else}}All except “New CVE”{{end}}</dd>
+              <dt>Sends to</dt><dd id="sum-send">—</dd>
+            </dl>
+            <div class="sum-actions">
+              {{if .CanEdit}}<button>{{if .Sub.ID}}Save changes{{else}}Create alert{{end}}</button>
+              <a class="button ghost" href="/account">Cancel</a>{{else}}<a class="button ghost" href="/account">Back to alerts</a>{{end}}
+            </div>
+          </div>
+        </aside>
+        </fieldset>
+      </form>
+      {{if .Sub.ID}}
+      <section class="card history">
+        <h2>Delivery History</h2>
+        {{if .History}}
+        <div class="table-wrap">
+          <table class="stacked">
+            <thead><tr><th>When</th><th>CVE</th><th>Event</th><th>Status</th><th>Attempts</th><th>Error</th></tr></thead>
+            <tbody>
+            {{range .History}}
+              <tr>
+                <td class="nowrap">{{dateTime .At}}</td>
+                <td class="nowrap"><a href="/cve/{{.CVEID}}">{{.CVEID}}</a></td>
+                <td>{{.Event}}</td>
+                <td>{{.Status}}</td>
+                <td>{{if .Attempts}}{{.Attempts}}{{end}}</td>
+                <td class="muted small">{{.Error}}</td>
+              </tr>
+            {{end}}
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small">Last 50; <a href="/notifications?alert={{.Sub.ID}}">see all in Notifications</a>. A match waiting for CVSS is sent once the CVE gets a score that meets the minimum, or dropped after 14 days.</p>
+        {{else}}<p class="muted">Nothing sent yet.</p>{{end}}
+      </section>
+      {{end}}
+      <script src="/static/alert.js?v={{cssVersion}}" defer></script>
+{{template "bottom" .}}

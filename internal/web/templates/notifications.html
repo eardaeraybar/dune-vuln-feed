@@ -1,0 +1,75 @@
+{{template "top" .}}
+      <div class="page-head">
+        <div>
+          <h1>Notifications</h1>
+          <p class="lede">Everything your alerts sent to Microsoft Teams, Slack or a webhook, and what is still waiting.</p>
+        </div>
+        <div class="head-actions"><a class="button ghost" href="/account">{{if .CanEdit}}Manage alerts{{else}}View alerts{{end}}</a></div>
+      </div>
+      <form class="filterbar" method="get" action="/notifications" role="search">
+        <div class="fb-top">
+          <label class="fb-search"><span class="sr-only">Search notifications</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">{{template "icon" "search"}}</svg>
+            <input name="q" value="{{.F.Query}}" placeholder="Search by CVE id or title" maxlength="200">
+          </label>
+          <div class="fb-actions">
+            {{if .Filtered}}<a class="fb-reset" href="/notifications">Reset</a>{{end}}
+            <button class="fb-apply">Apply filters</button>
+          </div>
+        </div>
+        <div class="fb-fields nt-fields">
+          <label class="fb-field"><span>Alert</span>
+            <span class="select"><select name="alert"><option value="">All alerts</option>{{range .Alerts}}<option value="{{.Value}}"{{if .Checked}} selected{{end}}>{{.Label}}</option>{{end}}</select></span>
+          </label>
+          <label class="fb-field"><span>Channel</span>
+            <span class="select"><select name="channel"><option value="">Any channel</option>{{range .Channels}}<option value="{{.Value}}"{{if .Checked}} selected{{end}}>{{.Label}}</option>{{end}}</select></span>
+          </label>
+          <label class="fb-field"><span>Status</span>
+            <span class="select"><select name="status"><option value="">Any status</option>{{range .Statuses}}<option value="{{.Value}}"{{if .Checked}} selected{{end}}>{{.Label}}</option>{{end}}</select></span>
+          </label>
+          <div class="fb-field fb-range">
+            <span>Date</span>
+            <label><span class="sr-only">From</span><input type="date" name="since" value="{{.F.Since}}"></label>
+            <span class="fb-sep" aria-hidden="true">–</span>
+            <label><span class="sr-only">To</span><input type="date" name="until" value="{{.F.Until}}"></label>
+          </div>
+        </div>
+      </form>
+      {{if .Items}}
+      <div class="result-bar">
+        <p class="result-meta"><strong>{{thousands .Total}}</strong> {{if eq .Total 1}}notification{{else}}notifications{{end}} · page {{.Page}} of {{.Pages}}</p>
+      </div>
+      <div class="table-wrap">
+        <table class="nt-table stacked">
+          <thead><tr><th>When</th><th>CVE or record</th><th>Event</th><th>Alert</th><th>Channel</th><th>Status</th></tr></thead>
+          <tbody>
+          {{range .Items}}
+            <tr>
+              <td class="nowrap muted small">{{dateTime .At}}</td>
+              <td class="nt-cve"><a class="mono" href="/cve/{{.CVEID}}">{{.CVEID}}</a>{{with .Title}}<span class="nt-title" title="{{.}}">{{.}}</span>{{end}}</td>
+              <td>{{.Event}}</td>
+              <td><a class="strong-link" href="/subscriptions/{{.AlertID}}">{{.Alert}}</a></td>
+              <td class="nowrap">{{.Channel}}</td>
+              <td><span class="status nt-{{.StatusKey}}">{{.Status}}</span>{{if gt .Attempts 1}}<span class="muted small nt-tries">{{.Attempts}} attempts</span>{{end}}{{with .Error}}<span class="nt-error">{{.}}</span>{{end}}</td>
+            </tr>
+          {{end}}
+          </tbody>
+        </table>
+      </div>
+      {{template "pagenav" .}}
+      <p class="muted small">Several CVEs can share one message. The channel is the alert's current one. Test messages and deleted alerts are not listed.</p>
+      {{else}}
+      <section class="card empty-state">
+        {{if .Total}}
+        <h2>No Notifications on This Page</h2>
+        <a class="button" href="{{.Prev}}">Go to the last page</a>
+        {{else if .Filtered}}
+        <h2>No Notifications Match These Filters</h2>
+        <a class="button" href="/notifications">Reset filters</a>
+        {{else}}
+        <h2>Nothing Sent Yet</h2>
+        <p class="muted">Notifications appear here as soon as one of your alerts matches a CVE.</p>
+        {{end}}
+      </section>
+      {{end}}
+{{template "bottom" .}}

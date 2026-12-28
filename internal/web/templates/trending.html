@@ -1,0 +1,42 @@
+{{template "top" .}}
+      <div class="page-head">
+        <div>
+          <h1>Trending</h1>
+          <p class="lede">What changed since {{.T.Since}} and deserves a look first{{if .InvOn}}, in your inventory only{{end}}.</p>
+        </div>
+        <div class="head-actions">
+          {{if .Inv}}<nav class="segmented" aria-label="Scope">
+            <a href="/trending?window={{.T.Window}}"{{if not .InvOn}} class="on" aria-current="page"{{end}}>All CVEs</a>
+            <a href="/trending?window={{.T.Window}}&amp;inv=1"{{if .InvOn}} class="on" aria-current="page"{{end}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>My inventory</a>
+          </nav>{{end}}
+          <nav class="segmented" aria-label="Window">
+            {{range $.Windows}}<a href="/trending?window={{.}}{{if $.InvOn}}&amp;inv=1{{end}}"{{if eq . $.T.Window}} class="on" aria-current="page"{{end}}>{{if eq . 365}}1 year{{else}}{{.}} days{{end}}</a>{{end}}
+          </nav>
+        </div>
+      </div>
+      <section class="card flush">
+        <div class="card-head"><div><h2>Needs Attention <span class="count">{{thousands .T.AttentionTotal}}</span></h2>
+          <p class="muted small">A new exploited-in-the-wild report, a new public exploit or EPSS rising above 10% since {{.T.Since}}{{if ne .T.KEVSince .T.Since}}, or added to CISA KEV since {{.T.KEVSince}} (KEV additions always cover at least 30 days){{else}}, or added to CISA KEV{{end}}.{{if gt .T.AttentionTotal (len .T.NeedsAttention)}} Showing the {{len .T.NeedsAttention}} highest scores.{{end}}</p></div></div>
+          <div class="table-wrap bare">
+          <table class="list cves">
+            <thead><tr><th class="c-score">Score</th><th>Vulnerability</th><th class="c-vendor">Vendor / product</th><th class="c-num">CVSS</th><th>Why</th></tr></thead>
+            <tbody>
+              {{$hits := invHits $.Inv}}{{range .T.NeedsAttention}}
+              <tr{{with index $hits .ID}} class="in-inv"{{end}}>
+                <td class="c-score"><span class="pill s-{{scoreTier .Score}}" title="Dune score">{{with scoreInt .Score}}{{.}}{{else}}–{{end}}</span></td>
+                <td class="c-main"><a class="cve-id" href="/cve/{{.ID}}">{{.ID}}</a><span class="c-title">{{.Title}}</span></td>
+                <td class="c-vendor">{{template "software" dict "Hits" (index $hits .ID) "List" .VendorProducts}}</td>
+                <td class="c-num"><span class="sev s-{{cvssTier .CVSSScore}}">{{with score 1 .CVSSScore}}{{.}}{{else}}–{{end}}</span></td>
+                <td class="c-why">{{range .Whys}}<span class="badge b-{{.Class}} why" title="{{.Full}}">{{.Short}} <small>{{.Date}}</small></span>{{end}}</td>
+              </tr>
+              {{else}}
+              <tr><td colspan="5" class="empty">Nothing needs attention in this window{{if .InvOn}} for your inventory{{end}}.</td></tr>
+              {{end}}
+            </tbody>
+          </table>
+          </div>
+      </section>
+      <h2 class="section-title">Other Activity <span class="muted">since {{.T.Since}}</span></h2>
+      <p class="muted small section-sub">Highest scores among the other CVEs published, added to KEV or with a new event (exploit, exploitation report, EPSS jump …) in the window.</p>
+      {{template "cvetable" dict "Rows" .T.Trending "Hits" (invHits .Inv)}}
+{{template "bottom" .}}

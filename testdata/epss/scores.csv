@@ -1,0 +1,4 @@
+#model_version:v2026.06.15,score_date:2026-12-19T12:00:20Z
+cve,epss,percentile
+CVE-2025-0001,0.12,0.7
+CVE-2025-0002,0.91,0.99

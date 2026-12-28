@@ -1,0 +1,3 @@
+{"document":{"title":"Kwetsbaarheden verholpen in Example Product","tracking":{"id":"NCSC-2026-0900","initial_release_date":"2026-12-19T14:56:24Z"},
+ "references":[{"category":"external","url":"https://vendor.invalid/advisory"}]},
+ "vulnerabilities":[{"cve":"CVE-2026-0700","product_status":{"known_affected":["a","b"]}}]}

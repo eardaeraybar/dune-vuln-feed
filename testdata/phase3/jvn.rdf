@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:sec="http://jvn.jp/rss/mod_sec/" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xsi:schemaLocation="http://purl.org/rss/1.0/ https://jvndb.jvn.jp/schema/jvnrss_2.0.xsd" xml:lang="ja">
+  <channel rdf:about="https://jvndb.jvn.jp/en/rss/jvndb_new.rdf">
+    <title>JVNDB RSS Feed - New Entry</title>
+    <link>https://jvndb.jvn.jp/en/</link>
+    <description>JVN iPedia New Entry</description>
+    <dc:creator></dc:creator>
+    <dc:date>2026-12-19T17:00:54+09:00</dc:date>
+    <dcterms:modified>2026-12-19T17:00:54+09:00</dcterms:modified>
+    <items>
+      <rdf:Seq>
+        <rdf:li rdf:resource="https://jvndb.jvn.jp/en/contents/2026/JVNDB-2026-000201.html"/>
+        <rdf:li rdf:resource="https://jvndb.jvn.jp/en/contents/2026/JVNDB-2026-000202.html"/>
+        <rdf:li rdf:resource="https://jvndb.jvn.jp/en/contents/2026/JVNDB-2026-000198.html"/>
+      </rdf:Seq>
+    </items>
+  </channel>
+  <item rdf:about="https://jvndb.jvn.jp/en/contents/2026/JVNDB-2026-000201.html">
+    <title>Multiple vulnerabilities in GroupSession</title>
+    <link>https://jvndb.jvn.jp/en/contents/2026/JVNDB-2026-000201.html</link>
+    <description>Example description.</description>
+    <sec:identifier>JVNDB-2026-000201</sec:identifier>
+    <sec:references source="JVN" id="JVN#10589590">https://jvn.jp/en/jp/JVN10589590/index.html</sec:references>
+    <sec:references source="CVE" id="CVE-2026-137157">https://www.cve.org/CVERecord?id=CVE-2026-137157</sec:references>
+    <sec:references source="CVE" id="CVE-2026-148246">https://www.cve.org/CVERecord?id=CVE-2026-148246</sec:references>
+    <sec:references title="SQL Injection(CWE-89)" id="CWE-89">https://www.ipa.go.jp/en/security/vulnerabilities/cwe.html</sec:references>
+    <sec:references title="No Mapping(CWE-Other)" id="CWE-Other">https://www.ipa.go.jp/en/security/vulnerabilities/cwe.html</sec:references>
+    <sec:cpe version="2.2" vendor="Japan Total System Co.,Ltd." product="GroupSession">cpe:/a:groupsession:groupsession</sec:cpe>
+    <sec:cvss version="3.0" score="8.8" type="Base" severity="High" vector="CVSS:3.0/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"/>
+    <dc:date>2026-12-17T14:36+09:00</dc:date>
+    <dcterms:issued>2026-12-17T14:36+09:00</dcterms:issued>
+    <dcterms:modified>2026-12-17T14:36+09:00</dcterms:modified>
+  </item><item rdf:about="https://jvndb.jvn.jp/en/contents/2026/JVNDB-2026-000202.html">
+    <title>Multiple vulnerabilities in Yamaha wireless LAN access points</title>
+    <link>https://jvndb.jvn.jp/en/contents/2026/JVNDB-2026-000202.html</link>
+    <description>Example description.</description>
+    <sec:identifier>JVNDB-2026-000202</sec:identifier>
+    <sec:references source="JVN" id="JVN#33903110">https://jvn.jp/en/jp/JVN33903110/index.html</sec:references>
+    <sec:references source="CVE" id="CVE-2026-134913">https://www.cve.org/CVERecord?id=CVE-2026-134913</sec:references>
+    <sec:references source="CVE" id="CVE-2026-141259">https://www.cve.org/CVERecord?id=CVE-2026-141259</sec:references>
+    <sec:references source="CVE" id="CVE-2026-142779">https://www.cve.org/CVERecord?id=CVE-2026-142779</sec:references>
+    <sec:references source="CVE" id="CVE-2026-149754">https://www.cve.org/CVERecord?id=CVE-2026-149754</sec:references>
+    <sec:references title="OS Command Injection(CWE-78)" id="CWE-78">https://www.ipa.go.jp/en/security/vulnerabilities/cwe.html</sec:references>
+    <sec:references title="No Mapping(CWE-Other)" id="CWE-Other">https://www.ipa.go.jp/en/security/vulnerabilities/cwe.html</sec:references>
+    <sec:cpe version="2.2" vendor="Yamaha Corporation" product="WLX202">cpe:/o:yamaha:wlx202</sec:cpe>
+    <sec:cpe version="2.2" vendor="Yamaha Corporation" product="WLX212">cpe:/o:yamaha:wlx212</sec:cpe>
+    <sec:cpe version="2.2" vendor="Yamaha Corporation" product="WLX222">cpe:/o:yamaha:wlx222</sec:cpe>
+    <sec:cpe version="2.2" vendor="Yamaha Corporation" product="WLX313">cpe:/o:yamaha:wlx313</sec:cpe>
+    <sec:cpe version="2.2" vendor="Yamaha Corporation" product="WLX322">cpe:/o:yamaha:wlx322</sec:cpe>
+    <sec:cpe version="2.2" vendor="Yamaha Corporation" product="WLX323">cpe:/o:yamaha:wlx323</sec:cpe>
+    <sec:cpe version="2.2" vendor="Yamaha Corporation" product="WLX413">cpe:/o:yamaha:wlx413</sec:cpe>
+    <sec:cvss version="3.0" score="8.8" type="Base" severity="High" vector="CVSS:3.0/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"/>
+    <dc:date>2026-12-17T14:36+09:00</dc:date>
+    <dcterms:issued>2026-12-17T14:36+09:00</dcterms:issued>
+    <dcterms:modified>2026-12-17T14:36+09:00</dcterms:modified>
+  </item><item rdf:about="https://jvndb.jvn.jp/en/contents/2026/JVNDB-2026-000198.html">
+    <title>Multiple NEC Personal Computers Tablets shipped with a known private test key for Android Verified Boot</title>
+    <link>https://jvndb.jvn.jp/en/contents/2026/JVNDB-2026-000198.html</link>
+    <description>Example description.</description>
+    <sec:identifier>JVNDB-2026-000198</sec:identifier>
+    <sec:references source="JVN" id="JVN#11335265">https://jvn.jp/en/jp/JVN11335265/index.html</sec:references>
+    <sec:references source="CVE" id="CVE-2026-92777">https://www.cve.org/CVERecord?id=CVE-2026-92777</sec:references>
+    <sec:references source="Related document" id="AVBTestKeyInTheWild: Bypassing Android Verified Boot Using A Firmware Supply Chain Vulnerability on Locked Devices">https://www.android-device-security.org/publications/</sec:references>
+    <sec:references title="No Mapping(CWE-Other)" id="CWE-Other">https://www.ipa.go.jp/en/security/vulnerabilities/cwe.html</sec:references>
+    <sec:cpe version="2.2" vendor="NEC Personal Computers,Ltd." product="(multiple product)">cpe:/o:misc:nec_personal_computers_multiple_product</sec:cpe>
+    <sec:cvss version="3.0" score="6.6" type="Base" severity="Medium" vector="CVSS:3.0/AV:P/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"/>
+    <dc:date>2026-12-16T17:33+09:00</dc:date>
+    <dcterms:issued>2026-12-16T17:33+09:00</dcterms:issued>
+    <dcterms:modified>2026-12-16T17:33+09:00</dcterms:modified>
+  </item></rdf:RDF>

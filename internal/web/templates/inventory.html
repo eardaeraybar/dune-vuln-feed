@@ -1,0 +1,184 @@
+{{template "top" .}}
+      <div class="page-head">
+        <div>
+          <h1>Inventory</h1>
+          <p class="lede">{{if .CanEdit}}The software you run.{{else}}The software your admins listed; only they can change it.{{end}} Alerts set to “Only my inventory” send only the CVEs that affect something listed here.</p>
+        </div>
+        {{if .Total}}<div class="head-actions">
+          {{if .CanEdit}}<a class="button ghost" href="/subscriptions/new?inventory=1">New inventory alert</a>{{end}}
+          <a class="button" href="/inventory?check=30#check">Check last 30 days</a>
+        </div>{{end}}
+      </div>
+      {{with .Flash}}<p class="notice">{{.}}</p>{{end}}
+      {{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+
+      {{if .Total}}
+      <section class="kpis" aria-label="Summary">
+        <a class="kpi" href="/inventory">
+          <span class="kpi-top"><span class="kpi-label">Items</span><span class="kpi-icon ki-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span></span>
+          <span class="kpi-value">{{thousands .Total}}</span>
+          <span class="kpi-foot">of {{thousands .Max}} allowed</span>
+        </a>
+        <a class="kpi" href="/inventory?type=package">
+          <span class="kpi-top"><span class="kpi-label">Packages</span><span class="kpi-icon ki-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></span></span>
+          <span class="kpi-value">{{thousands .Packages}}</span>
+          <span class="kpi-foot">{{len .Ecos}} ecosystem{{if ne (len .Ecos) 1}}s{{end}}</span>
+        </a>
+        <a class="kpi" href="/inventory?type=product">
+          <span class="kpi-top"><span class="kpi-label">Products</span><span class="kpi-icon ki-green" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg></span></span>
+          <span class="kpi-value">{{thousands .Products}}</span>
+          <span class="kpi-foot">{{if .WholeVendors}}{{.WholeVendors}} whole vendor{{if ne .WholeVendors 1}}s{{end}}{{else}}vendor and product names{{end}}</span>
+        </a>
+        <a class="kpi" href="#inv-alerts">
+          <span class="kpi-top"><span class="kpi-label">Alerts Using It</span><span class="kpi-icon ki-red" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span></span>
+          <span class="kpi-value">{{len .Alerts}}</span>
+          <span class="kpi-foot">{{if .Alerts}}send to your channels{{else}}none yet{{end}}</span>
+        </a>
+      </section>
+      {{end}}
+
+      {{if .Malware}}
+      <section class="card flush inv-check" id="malware">
+        <div class="card-head"><div>
+          <h2>Malicious Versions of Packages You Use</h2>
+          <p class="muted small">Someone published these versions to do harm. Where the inventory has no version, check which one you run.</p>
+        </div></div>
+        {{template "malwaretable" .Malware}}
+      </section>
+      {{end}}
+
+      {{if .Checked}}
+      <section class="card flush inv-check" id="check">
+        <div class="card-head">
+          <div>
+            <h2>Matches in the Last {{.CheckDays}} Days</h2>
+            <p class="muted small">{{len .Hits}} of {{thousands .Scanned}} CVEs with activity in that period affect your inventory{{if ge (len .Hits) 200}} (first 200 shown){{end}}. Packages whose known version is outside every affected range are left out.</p>
+          </div>
+          <a class="link small" href="/inventory">Close</a>
+        </div>
+        {{if .Hits}}
+        <div class="table-wrap flat">
+          <table class="inv-hits stacked">
+            <thead><tr><th>CVE</th><th>Title</th><th class="num">CVSS</th><th>Signals</th><th>Matched</th></tr></thead>
+            <tbody>
+            {{range .Hits}}
+              <tr>
+                <td class="nowrap"><a class="mono" href="/cve/{{.CVEID}}">{{.CVEID}}</a></td>
+                <td class="inv-title">{{.Title}}</td>
+                <td class="num">{{if .CVSS}}<span class="sev s-{{cvssTier .CVSS}}">{{score 1 .CVSS}}</span>{{else}}<span class="muted">—</span>{{end}}</td>
+                <td class="nowrap">{{if .KEV}}<span class="badge b-kev">KEV</span>{{end}}{{if .Exploit}}<span class="badge b-exp">Exploit</span>{{end}}</td>
+                <td>{{range .Hits}}<span class="inv-hit">{{.}}</span>{{end}}</td>
+              </tr>
+            {{end}}
+            </tbody>
+          </table>
+        </div>
+        {{else}}<p class="empty-line muted">Nothing in your inventory was affected.</p>{{end}}
+      </section>
+      {{end}}
+
+      <div class="inv-layout">
+        <div class="inv-main">
+          {{if .Total}}
+          <section class="card flush">
+            <div class="inv-toolbar">
+              <nav class="seg" aria-label="Type">
+                <a href="/inventory" {{if eq .Kind ""}}class="on" aria-current="true"{{end}}>All <small>{{thousands .Total}}</small></a>
+                <a href="/inventory?type=package" {{if eq .Kind "package"}}class="on"{{if not .Eco}} aria-current="true"{{end}}{{end}}>Packages <small>{{thousands .Packages}}</small></a>
+                <a href="/inventory?type=product" {{if eq .Kind "product"}}class="on" aria-current="true"{{end}}>Products <small>{{thousands .Products}}</small></a>
+              </nav>
+              <form method="get" action="/inventory" class="inv-search" role="search">
+                {{with .Kind}}<input type="hidden" name="type" value="{{.}}">{{end}}{{with .Eco}}<input type="hidden" name="eco" value="{{.}}">{{end}}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" name="q" value="{{.Filter}}" placeholder="Filter by name, vendor or version" aria-label="Filter inventory" id="inv-filter" autocomplete="off">
+              </form>
+            </div>
+            {{if .Ecos}}
+            <div class="inv-ecos" aria-label="Ecosystems">
+              {{range .Ecos}}<a class="eco-chip eco-{{lower .Name}}{{if .Active}} on{{end}}" href="{{if .Active}}/inventory?type=package{{else}}/inventory?eco={{.Name}}{{end}}">{{.Name}} <small>{{thousands .Count}}</small></a>{{end}}
+            </div>
+            {{end}}
+            <div class="table-wrap flat">
+              <table class="inv-table" id="inv-table">
+                <thead><tr><th>Name</th><th>Version</th>{{if .CanEdit}}<th><span class="sr-only">Remove</span></th>{{end}}</tr></thead>
+                <tbody>
+                {{range .Items}}
+                  <tr data-q="{{lower .Label}} {{lower .Version}}">
+                    <td>
+                      <span class="inv-name">
+                        {{if eq .Kind "package"}}<span class="eco-chip eco-{{lower .Ecosystem}} sm">{{.Ecosystem}}</span>{{$p := packagePath .Ecosystem .Name}}{{if $p}}<a class="mono" href="{{$p}}">{{.Name}}</a>{{else}}<span class="mono">{{.Name}}</span>{{end}}
+                        {{else if eq .Name $.AnyProduct}}<strong>{{.Vendor}}</strong><span class="inv-all">all products</span>
+                        {{else}}{{if and .Vendor (not .NamesVendor)}}<span class="inv-vendor">{{.Vendor}}</span>{{end}}<strong>{{.Name}}</strong>{{end}}
+                      </span>
+                    </td>
+                    <td class="inv-ver">{{with .Version}}<span class="mono" title="{{.}}">{{.}}</span>{{else}}<span class="muted small">any</span>{{end}}</td>
+                    {{if $.CanEdit}}<td class="actions"><form method="post" action="/inventory/delete" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="id" value="{{.ID}}"><button class="icon-btn" title="Remove {{.Label}}" aria-label="Remove {{.Label}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form></td>{{end}}
+                  </tr>
+                {{else}}<tr><td colspan="3" class="empty">No items match.</td></tr>{{end}}
+                </tbody>
+              </table>
+              <p class="empty-line muted" id="inv-none" hidden>No items match the filter.</p>
+            </div>
+            <p class="inv-foot muted small">{{if .Truncated}}Showing {{len .Items}} of {{thousands .Matching}}; narrow the filter to see the rest.{{else}}{{thousands .Matching}} item{{if ne .Matching 1}}s{{end}}.{{end}} Packages match by name and, when the version is known, by OSV affected range. Products match CVE products that start with the name.</p>
+          </section>
+          {{else}}
+          <section class="card empty-state">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+            <h2>Your Inventory Is Empty</h2>
+            <p class="muted">{{if .CanEdit}}Import an SBOM, a lockfile or a CSV list, or type a few products by hand. Then create an alert with “Only my inventory” to hear about CVEs that affect them.{{else}}Your admins have not listed any software yet.{{end}}</p>
+          </section>
+          {{end}}
+        </div>
+
+        <aside class="inv-side">
+          {{if .CanEdit}}
+          <section class="card">
+            <h2 class="side-title">Import a File</h2>
+            <form method="post" action="/inventory/import" enctype="multipart/form-data" class="stack" id="inv-upload">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <input type="hidden" name="replace" value="1">
+              <label class="dropzone">
+                <input type="file" name="file" required id="inv-file">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+                <strong id="inv-file-name">Choose a file or drop it here</strong>
+                <small class="muted">SBOM, lockfile or CSV · up to 8 MB</small>
+              </label>
+              <label class="field">Import name <input name="source" maxlength="100" placeholder="defaults to the file name" autocomplete="off">
+                <small class="hint">Importing again under the same name replaces it, so removed dependencies drop out.</small></label>
+              <button>Import</button>
+            </form>
+            <details class="formats">
+              <summary>Supported formats</summary>
+              <ul class="chip-cloud">{{range .Formats}}<li class="tag subtle">{{.}}</li>{{end}}</ul>
+              <p class="muted small">CSV columns are found by their headers (vendor, product, version, ecosystem; Turkish names work too), otherwise read as <em>product</em> / <em>vendor, product</em> / <em>vendor, product, version</em>. Excel files: save as CSV first.</p>
+            </details>
+          </section>
+
+          <section class="card">
+            <h2 class="side-title">Add by Hand</h2>
+            <form method="post" action="/inventory/import" class="stack">
+              <input type="hidden" name="csrf" value="{{.CSRF}}">
+              <label class="field">One per line <textarea name="items" rows="6" maxlength="60000" class="mono" placeholder="Microsoft, Exchange Server, 2019&#10;Fortinet, FortiOS, 7.2.8&#10;Zabbix, *&#10;npm:tar&#10;pkg:nuget/Newtonsoft.Json@13.0.1"></textarea></label>
+              <button class="ghost">Add</button>
+            </form>
+            <ul class="inv-legend muted small">
+              <li><code>Vendor, Product, Version</code> a product</li>
+              <li><code>Vendor, *</code> every product of the vendor</li>
+              <li><code>npm:tar</code> or a <code>pkg:</code> URL — a package</li>
+            </ul>
+          </section>
+
+          {{end}}
+          <section class="card" id="inv-alerts">
+            <h2 class="side-title">Alerts Using the Inventory</h2>
+            {{if .Alerts}}
+            <ul class="inv-list">
+              {{range .Alerts}}<li><a href="/subscriptions/{{.ID}}">{{.Name}}</a>{{if not .Active}} <span class="status">Paused</span>{{end}}</li>{{end}}
+            </ul>
+            {{else}}<p class="muted small">No alert uses it yet.</p>{{end}}
+            {{if .CanEdit}}<a class="side-link" href="/subscriptions/new?inventory=1">New inventory alert →</a>{{end}}
+          </section>
+        </aside>
+      </div>
+      <script src="/static/inventory.js?v={{cssVersion}}" defer></script>
+{{template "bottom" .}}

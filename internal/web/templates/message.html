@@ -1,0 +1,7 @@
+{{template "top" .}}
+      <section class="card narrow">
+        <h1>{{.Heading}}</h1>
+        {{range .Lines}}<p>{{.}}</p>{{end}}
+        {{with .Back}}<p><a href="{{.}}">Continue</a></p>{{end}}
+      </section>
+{{template "bottom" .}}

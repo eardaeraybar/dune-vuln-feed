@@ -1,0 +1,18 @@
+Dune
+Copyright 2026 The Dune authors
+
+Third-party components and their licences are listed in THIRD_PARTY_NOTICES.txt.
+
+Sample data (internal/demo/data.json) and test fixtures (testdata/) contain short excerpts of public
+vulnerability records:
+- CVE records: Copyright 1999-2026 The MITRE Corporation, used under the CVE Terms of Use
+  (https://www.cve.org/Legal/TermsOfUse). CVE is a registered trademark of The MITRE Corporation.
+- National Vulnerability Database, CISA Known Exploited Vulnerabilities and CISA Vulnrichment: works of
+  the U.S. government. This product uses the NVD API but is not endorsed or certified by the NVD.
+- EPSS scores: FIRST.org (https://www.first.org/epss/).
+- Affected package ranges: OSV.dev and the GitHub Advisory Database, CC-BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/); selected and shortened.
+- Advisory identifiers, links and status of the vendors named in the data.
+
+Product and company names are trademarks of their owners. Dune is not affiliated with or endorsed by any
+of them.

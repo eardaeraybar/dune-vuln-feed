@@ -1,0 +1,39 @@
+{{template "top" .}}
+      <div class="page-head">
+        <div>
+          <h1>Early Warnings</h1>
+          <p class="lede">Vendor PSIRT advisories and disclosures from national CERTs and mailing lists — often before NVD, KEV or a CVE.</p>
+        </div>
+        <nav class="segmented" aria-label="Filter">
+          <a href="{{.AllURL}}"{{if not (or .OnlyNoCVE .OnlyExploited)}} class="on" aria-current="page"{{end}}>All</a>
+          <a href="{{.ExploitedURL}}"{{if .OnlyExploited}} class="on" aria-current="page"{{end}}>Vendor: exploited</a>
+          <a href="{{.NoCVEURL}}"{{if .OnlyNoCVE}} class="on" aria-current="page"{{end}}>Without CVE</a>
+        </nav>
+      </div>
+      {{if gt (len .Sources) 2}}
+      <nav class="type-chips" aria-label="Source">
+        {{range .Sources}}<a href="{{.URL}}"{{if .On}} class="on" aria-current="true"{{end}}>{{.Label}}{{if .Count}} <span class="count">{{.Count}}</span>{{end}}</a>{{end}}
+      </nav>
+      {{end}}
+      <div class="result-bar">
+        <p class="result-meta"><strong>{{thousands .Total}}</strong> {{if eq .Total 1}}item{{else}}items{{end}} · page {{.Page}} of {{.Pages}}</p>
+      </div>
+      <div class="table-wrap">
+        <table class="stacked">
+          <thead><tr><th class="c-date">Published</th><th>Source</th><th>Title</th><th>CVEs</th></tr></thead>
+          <tbody>
+          {{range .Items}}
+            <tr>
+              <td class="c-date nowrap muted">{{dateOnly .Published}}</td>
+              <td class="nowrap"><span class="src">{{.Source}}</span></td>
+              <td class="c-text">{{if .Safe}}<a class="strong-link" href="{{.URL}}" rel="noopener noreferrer nofollow">{{.Title}}</a>{{else}}{{.Title}}{{end}}{{if .Exploited}} <span class="badge b-itw" title="{{.Exploited}}">Exploited (vendor)</span>{{end}}</td>
+              <td class="c-cves">{{range .CVEs}}<a class="cve-chip" href="/cve/{{.}}">{{.}}</a>{{else}}<span class="badge b-itw">No CVE yet</span>{{end}}{{if .MoreCVEs}}{{if .Safe}}<a class="more-chip" href="{{.URL}}" rel="noopener noreferrer nofollow" title="See the advisory for all CVEs">+{{.MoreCVEs}} more</a>{{else}}<span class="more-chip">+{{.MoreCVEs}} more</span>{{end}}{{end}}</td>
+            </tr>
+          {{else}}
+            <tr><td colspan="4" class="empty">Nothing yet.</td></tr>
+          {{end}}
+          </tbody>
+        </table>
+      </div>
+      {{template "pagenav" .}}
+{{template "bottom" .}}

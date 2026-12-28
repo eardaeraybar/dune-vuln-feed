@@ -1,0 +1,15 @@
+{{template "top" .}}
+      <section class="card narrow">
+        <h1>Sign In</h1>
+        {{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+        <form method="post" action="/login" class="stack">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <label>Username <input name="username" required autocomplete="username" maxlength="64" value="{{.Username}}" autofocus></label>
+          <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+          <label hidden class="check"><input type="checkbox" data-show-password> Show password</label>
+          <button>Sign in</button>
+        </form>
+        <p class="muted small">No account? Ask a Dune admin. Forgotten password: an admin can issue a new one-time password.</p>
+      </section>
+      <script src="/static/password.js?v={{cssVersion}}" defer></script>
+{{template "bottom" .}}

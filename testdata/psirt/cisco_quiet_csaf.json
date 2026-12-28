@@ -1,0 +1,3 @@
+{"document":{"title":"Vulnerabilities in Example Library Affecting Cisco Products: December 2026","tracking":{"id":"cisco-sa-lib-dec-2026-Xy98Zw76"},
+ "notes":[{"category":"general","title":"Exploitation and Public Announcements","text":"The Cisco PSIRT is aware that proof-of-concept exploit code is available.\n\nThe Cisco PSIRT is not aware of any malicious use of the vulnerabilities that are described in this advisory."}]},
+ "vulnerabilities":[{"cve":"CVE-2026-0511"},{"cve":"CVE-2026-0512"}]}

@@ -1,0 +1,23 @@
+{{template "top" .}}
+      <div class="page-head">
+        <div>
+          <h1>Archive</h1>
+          <p class="lede">CVEs published and changes recorded per day · last 60 days</p>
+        </div>
+        <div class="head-actions"><a class="button ghost" href="/archive/{{.Today}}">Today</a></div>
+      </div>
+      <div class="table-wrap">
+        <table class="archive-table">
+          <thead><tr><th>Day</th><th class="c-num"><span class="d-long">CVEs published</span><span class="d-short">CVEs</span></th><th class="c-barcol"></th><th class="c-num">Events</th></tr></thead>
+          <tbody>
+            {{range .Days}}<tr>
+              <td><a class="strong-link" href="/archive/{{.Day}}"><span class="d-long">{{longDate .Day}}</span><span class="d-short">{{shortDate .Day}}</span></a></td>
+              <td class="c-num{{if not .Published}} muted{{end}}">{{thousands .Published}}</td>
+              <td class="c-barcol"><progress max="{{$.MaxPublished}}" value="{{.Published}}">{{.Published}}</progress></td>
+              <td class="c-num{{if not .Events}} muted{{end}}">{{thousands .Events}}</td>
+            </tr>
+            {{else}}<tr><td colspan="4" class="empty">No activity recorded yet.</td></tr>{{end}}
+          </tbody>
+        </table>
+      </div>
+{{template "bottom" .}}

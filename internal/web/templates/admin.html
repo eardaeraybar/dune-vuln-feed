@@ -1,0 +1,147 @@
+{{template "top" .}}
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Administration</p>
+          <h1>Admin Console</h1>
+          <p class="lede">Data sources, user accounts and analyst risk decisions.</p>
+        </div>
+        <div class="head-actions">
+          {{if .Attention}}<span class="state st-partial state-lg">{{.Attention}} of {{len .Health}} sources need attention</span>{{else}}<span class="state st-healthy state-lg">All sources healthy</span>{{end}}
+        </div>
+      </div>
+      {{with .Flash}}<p class="notice">{{.}}</p>{{end}}
+      {{with .FlashError}}<p class="error" role="alert">{{.}}</p>{{end}}
+
+      <section class="kpis admin-kpis" aria-label="Summary">
+        <a class="kpi" href="#sources">
+          <span class="kpi-top"><span class="kpi-label">Data Sources</span><span class="kpi-icon ki-green" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6M4.5 11.5v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/></svg></span></span>
+          <span class="kpi-value">{{.Healthy}}<small>/{{len .Health}}</small></span>
+          <span class="kpi-foot muted">healthy</span>
+        </a>
+        <a class="kpi" href="#users">
+          <span class="kpi-top"><span class="kpi-label">Users</span><span class="kpi-icon ki-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg></span></span>
+          <span class="kpi-value">{{.ActiveUsers}}</span>
+          <span class="kpi-foot muted">active · {{.Admins}} admin{{if ne .Admins 1}}s{{end}} · {{len .UserList}} total</span>
+        </a>
+        <a class="kpi" href="/account">
+          <span class="kpi-top"><span class="kpi-label">Active Alerts</span><span class="kpi-icon ki-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span></span>
+          <span class="kpi-value">{{.Subs}}</span>
+          <span class="kpi-foot muted">{{.Pending}} queued{{if .Failed}} · <span class="danger">{{.Failed}} failed</span>{{end}}</span>
+        </a>
+        <a class="kpi" href="#manual">
+          <span class="kpi-top"><span class="kpi-label">Manual Risk Marks</span><span class="kpi-icon ki-red" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/></svg></span></span>
+          <span class="kpi-value">{{len .Manual}}</span>
+          <span class="kpi-foot muted">analyst decisions</span>
+        </a>
+      </section>
+
+      <section class="card flush" id="sources">
+        <div class="card-head">
+          <div>
+            <h2>Data Sources</h2>
+            <p class="muted small">Each source runs on its own schedule. A source is stale after two missed runs.</p>
+          </div>
+        </div>
+        <div class="table-wrap flat">
+          <table class="admin-table stacked">
+            <thead><tr><th>Source</th><th>Status</th><th>Schedule</th><th>Last run</th><th class="num" title="Records written by the last run">Last run records</th><th class="num">Failures 24 h</th></tr></thead>
+            <tbody>
+            {{range .Health}}
+              <tr>
+                <td class="src-cell"><strong>{{.Name}}</strong>{{with .About}}<small class="muted">{{.}}</small>{{end}}
+                  {{with .LastError}}<small class="src-err" title="{{.}}">{{.}}</small>{{end}}</td>
+                <td><span class="state st-{{.State}}">{{if eq .State "healthy"}}Healthy{{else if eq .State "partial"}}Partial{{else if eq .State "failing"}}Failing{{else if eq .State "stale"}}Stale{{else}}Running{{end}}</span></td>
+                <td class="muted nowrap">every {{.Every}}</td>
+                <td class="nowrap" data-label="Last run"><span title="{{dateTime .LastStarted}}">{{ago .LastStarted}}</span>{{if and .Stale .LastSuccess}}<small class="muted block">last success {{ago .LastSuccess}}</small>{{end}}</td>
+                <td class="num" data-label="Records">{{thousands .Records}}</td>
+                <td class="num" data-label="Failures 24 h">{{if .FailuresDay}}<span class="count-bad">{{.FailuresDay}}</span>{{else}}<span class="muted">0</span>{{end}}</td>
+              </tr>
+            {{else}}<tr><td colspan="6" class="empty">No runs yet.</td></tr>{{end}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card flush" id="users">
+        <div class="card-head">
+          <div>
+            <h2>Users</h2>
+            <p class="muted small">Accounts are created here; new users get a one-time password and choose their own at first sign-in. If a password may have leaked, use Reset password: it stops working at once and the user is signed out. Admins manage alerts and the inventory; other users can only view them.</p>
+          </div>
+          <form method="post" action="/admin/users" class="toolbar-form">
+            <input type="hidden" name="csrf" value="{{.CSRF}}">
+            <input name="username" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,63}" autocomplete="off" placeholder="name.surname" aria-label="Username">
+            <label class="check"><input type="checkbox" name="admin" value="1"> Admin</label>
+            <button>Add user</button>
+          </form>
+        </div>
+        {{with .ConfirmDelete}}<div class="confirm-box card-notice" role="alertdialog" aria-labelledby="confirm-title">
+          <div>
+            <p id="confirm-title"><strong>Delete {{.}}?</strong></p>
+            <p class="muted small">This removes the account and its sessions. It cannot be undone. Shared alerts and the inventory stay.</p>
+          </div>
+          <form method="post" action="/admin/users/action" class="btn-row">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="username" value="{{.}}">
+            <a class="button ghost" href="/admin#users">Cancel</a>
+            <button class="danger-solid" name="action" value="delete-confirm">Delete user</button>
+          </form>
+        </div>{{end}}
+        {{with .SecretPassword}}<div class="notice secret card-notice">
+          <p>One-time password for <strong>{{$.SecretUser}}</strong>, shown only now. Share it over a private channel; it must be changed at first sign-in.</p>
+          <p><code class="otp">{{.}}</code></p>
+        </div>{{end}}
+        <div class="table-wrap flat">
+          <table class="admin-table stacked">
+            <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last sign-in</th><th>Created</th><th class="num">Actions</th></tr></thead>
+            <tbody>
+            {{range .UserList}}
+              <tr>
+                <td><span class="user-cell"><span class="avatar sm">{{initial .Username}}</span><span>{{.Username}}{{if eq .Username $.Me}} <span class="you">you</span>{{end}}</span></span></td>
+                <td>{{if eq .Role "admin"}}<span class="role role-admin">Admin</span>{{else}}<span class="role">User</span>{{end}}</td>
+                <td>{{if .Disabled}}<span class="state st-off">Disabled</span>{{else if .Locked}}<span class="state st-failing">Locked</span>{{else if .MustChange}}<span class="state st-partial">Password pending</span>{{else}}<span class="state st-healthy">Active</span>{{end}}</td>
+                <td class="nowrap" data-label="Last sign-in">{{with .LastLogin}}<span title="{{dateTime .}}">{{ago .}}</span>{{else}}<span class="muted">Never</span>{{end}}</td>
+                <td class="muted nowrap" data-label="Created">{{dateOnly .CreatedAt}}</td>
+                <td class="num"><form method="post" action="/admin/users/action" class="btn-row">
+                  <input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="username" value="{{.Username}}">
+                  <button class="btn-sm" name="action" value="reset">Reset password</button>
+                  {{if ne .Username $.Me}}
+                    {{if eq .Role "admin"}}<button class="btn-sm" name="action" value="make-user">Remove admin</button>{{else}}<button class="btn-sm" name="action" value="make-admin">Make admin</button>{{end}}
+                    {{if .Disabled}}<button class="btn-sm" name="action" value="enable">Enable</button>{{else}}<button class="btn-sm" name="action" value="disable">Disable</button>{{end}}
+                    <button class="btn-sm danger" name="action" value="delete" aria-label="Delete {{.Username}}">Delete</button>
+                  {{end}}
+                </form></td>
+              </tr>
+            {{end}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card flush" id="manual">
+        <div class="card-head">
+          <div>
+            <h2>Manual Risk</h2>
+            <p class="muted small">Mark a CVE high risk when you know more than the feeds, for example a vendor confirming exploitation. Every mark records who made it.</p>
+          </div>
+        </div>
+        <form method="post" action="/admin/risk" class="toolbar-form wide">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <input name="cve" required maxlength="20" placeholder="CVE-2026-12345" aria-label="CVE" class="cve-input">
+          <input name="reason" required maxlength="500" placeholder="Reason, e.g. vendor confirms exploitation" aria-label="Reason" class="grow">
+          <button>Mark high risk</button>
+        </form>
+        {{if .Manual}}
+        <div class="table-wrap flat">
+          <table class="admin-table stacked">
+            <thead><tr><th>CVE</th><th>Reason</th><th>By</th><th>Marked</th><th class="num"></th></tr></thead>
+            <tbody>
+            {{range .Manual}}
+              <tr><td class="nowrap"><a class="cve-chip" href="/cve/{{.CVEID}}">{{.CVEID}}</a></td><td>{{.Reason}}</td><td class="muted">{{.By}}</td><td class="muted nowrap">{{dateOnly .At}}</td>
+                <td class="num"><form method="post" action="/admin/risk/remove" class="btn-row"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="cve" value="{{.CVEID}}"><button class="btn-sm danger">Remove</button></form></td></tr>
+            {{end}}
+            </tbody>
+          </table>
+        </div>
+        {{else}}<p class="empty-line muted">No manual marks yet.</p>{{end}}
+      </section>
+{{template "bottom" .}}

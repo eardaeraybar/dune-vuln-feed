@@ -1,0 +1,29 @@
+{{template "top" .}}
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/cves">All CVEs</a>{{range .Crumbs}} <span aria-hidden="true">/</span> {{if .URL}}<a href="{{.URL}}">{{.Name}}</a>{{else}}<span>{{.Name}}</span>{{end}}{{end}}</nav>
+      <div class="page-head">
+        <div>
+          <h1>{{.Heading}}</h1>
+          <p class="lede">{{thousands .Total}} CVE{{if ne .Total 1}}s{{end}}{{with .Ecosystem}} · {{.}} ecosystem{{end}}</p>
+        </div>
+        <div class="head-actions">
+          <nav class="segmented" aria-label="Sort">
+            <a href="{{.Path}}"{{if eq .Sort "score"}} class="on" aria-current="page"{{end}}>Highest score</a>
+            <a href="{{.Path}}?sort=date"{{if ne .Sort "score"}} class="on" aria-current="page"{{end}}>Newest</a>
+          </nav>
+          <a class="button ghost" href="/cves?q={{.SearchHint}}">Search these</a>
+        </div>
+      </div>
+      {{if .Products}}
+      <details class="card disclosure">
+        <summary>Products <span class="count">{{len .Products}}</span></summary>
+        <div class="chip-cloud">{{range .Products}}<a class="tag" href="{{.URL}}">{{.Name}} <span class="muted">{{thousands .Count}}</span></a>{{end}}</div>
+      </details>
+      {{end}}
+      {{if .Malware}}
+      <div class="notice" role="note"><p><strong>Malicious versions of this package were published.</strong> Check that you do not use them.</p></div>
+      {{template "malwaretable" .Malware}}
+      {{end}}
+      <p class="result-meta">Page {{thousands .Page}} of {{thousands .Pages}}</p>
+      {{template "cvetable" dict "Rows" .Items "Hits" (invHits .Inv)}}
+      {{template "pagenav" .}}
+{{template "bottom" .}}

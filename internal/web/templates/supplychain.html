@@ -1,0 +1,54 @@
+{{define "malwaretable"}}
+      <div class="table-wrap">
+        <table class="stacked">
+          <thead><tr><th class="c-date">Reported</th><th>Package</th><th>Malicious versions</th><th>Record</th></tr></thead>
+          <tbody>
+          {{range .}}
+            <tr>
+              <td class="c-date nowrap muted">{{dateOnly .Published}}</td>
+              <td class="c-text"><span class="eco-chip eco-{{lower .Ecosystem}} sm">{{.Ecosystem}}</span> <span class="mono">{{.Package}}</span>{{if .Owned}} <span class="badge b-itw">{{if .Certain}}In your inventory{{else}}In your inventory: check the version{{end}}</span>{{end}}</td>
+              <td>{{if .Whole}}All versions{{else}}<span class="mono">{{join .Shown}}</span>{{if .More}} <span class="muted small">+{{.More}} more</span>{{end}}{{end}}</td>
+              <td class="nowrap"><a class="mono" href="{{.URL}}" rel="noopener noreferrer nofollow">{{.ID}}</a></td>
+            </tr>
+          {{else}}
+            <tr><td colspan="4" class="empty">No malicious packages match.</td></tr>
+          {{end}}
+          </tbody>
+        </table>
+      </div>
+{{end}}
+{{template "top" .}}
+      <div class="page-head">
+        <div>
+          <h1>Supply Chain</h1>
+          <p class="lede">Packages published to do harm, and malicious versions of ordinary packages. These have no CVE.</p>
+        </div>
+        <nav class="segmented" aria-label="Filter">
+          <a href="{{.AllURL}}"{{if not .View}} class="on" aria-current="page"{{end}}>All</a>
+          <a href="{{.VersionsURL}}"{{if eq .View "versions"}} class="on" aria-current="page"{{end}}>Specific versions</a>
+          <a href="{{.InventoryURL}}"{{if eq .View "inventory"}} class="on" aria-current="page"{{end}}>My inventory</a>
+        </nav>
+      </div>
+      <form class="filterbar" method="get" action="/supply-chain" role="search">
+        <div class="fb-top">
+          <label class="fb-search"><span class="sr-only">Search packages</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">{{template "icon" "search"}}</svg>
+            <input name="q" value="{{.F.Query}}" placeholder="Search by package name or MAL id" maxlength="200">
+          </label>
+          {{with .View}}<input type="hidden" name="view" value="{{.}}">{{end}}{{with .F.Ecosystem}}<input type="hidden" name="eco" value="{{.}}">{{end}}
+          <div class="fb-actions">
+            {{if .F.Query}}<a class="fb-reset" href="/supply-chain">Reset</a>{{end}}
+            <button class="fb-apply">Search</button>
+          </div>
+        </div>
+      </form>
+      <nav class="type-chips" aria-label="Ecosystem">
+        {{range .Ecos}}<a href="{{.URL}}"{{if .On}} class="on" aria-current="true"{{end}}>{{.Label}}</a>{{end}}
+      </nav>
+      <div class="result-bar">
+        <p class="result-meta"><strong>{{thousands .Total}}</strong> {{if eq .Total 1}}record{{else}}records{{end}} · page {{thousands .Page}} of {{thousands .Pages}}</p>
+      </div>
+      {{template "malwaretable" .Items}}
+      {{template "pagenav" .}}
+      <p class="muted small">If a malicious version was installed, removing it is not enough: treat the machine and every secret it could read as compromised.</p>
+{{template "bottom" .}}

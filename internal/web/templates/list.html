@@ -1,0 +1,80 @@
+{{template "top" .}}
+      <div class="page-head">
+        <div>
+          <h1>{{if .All}}All CVEs{{else}}High-Risk Vulnerabilities{{end}}</h1>
+          <p class="lede">{{if .All}}Every tracked CVE, newest first. Filter by keyword, vendor, product, signal or score.{{else}}In CISA KEV, reported exploited in the wild, EPSS ≥ 50%, or CVSS ≥ 9 with a public exploit.{{end}}</p>
+        </div>
+        <div class="head-actions">
+          {{if .CanEdit}}<a class="button" href="{{.AlertURL}}">{{if .AlertFromFilters}}Create alert from filters{{else}}Create alert{{end}}</a>{{end}}
+        </div>
+      </div>
+      <form method="get" action="{{.Path}}" class="filterbar" role="search">
+        <div class="fb-top">
+          <label class="fb-search">
+            <span class="sr-only">Keyword</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">{{template "icon" "search"}}</svg>
+            <input name="q" value="{{.Query}}" placeholder="Search by CVE id, keyword or &quot;exact phrase&quot;" maxlength="512">
+          </label>
+          {{if .Inv}}<a class="fb-inv{{if .InvOn}} on{{end}}" href="{{.InvToggle}}" role="switch" aria-checked="{{if .InvOn}}true{{else}}false{{end}}" title="Only CVEs that touch your inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>My inventory <small>{{thousands .InvCount}}</small></a>{{if .InvOn}}<input type="hidden" name="inv" value="1">{{end}}{{end}}
+          {{if .KEVSince}}<input type="hidden" name="kev_since" value="{{.KEVSince}}">{{end}}{{if .KEVDue}}<input type="hidden" name="kev_due" value="{{.KEVDue}}">{{end}}
+          <div class="fb-actions">
+            {{if .Filtered}}<a class="fb-reset" href="{{.Path}}">Reset</a>{{end}}
+            <button class="fb-apply">Apply filters</button>
+          </div>
+        </div>
+        <details class="fb-more" open{{if .Filtered}} data-active{{end}}>
+          <summary>More filters</summary>
+        <div class="fb-fields">
+          <div class="fb-group" role="group" aria-label="Affected software">
+            <label class="fb-field"><span>Vendor</span><input name="vendor" value="{{.Vendor}}" placeholder="e.g. microsoft" maxlength="100"></label>
+            <label class="fb-field"><span>Product</span><input name="product" value="{{.Product}}" placeholder="e.g. nginx_plus" maxlength="100"></label>
+          </div>
+          <div class="fb-group" role="group" aria-label="Risk">
+            <label class="fb-field"><span>Min CVSS</span>
+              <span class="select"><select name="cvss">
+                <option value="">Any score</option>
+                <option value="4" {{if eq .CVSS "4"}}selected{{end}}>4.0+ Medium</option>
+                <option value="7" {{if eq .CVSS "7"}}selected{{end}}>7.0+ High</option>
+                <option value="9" {{if eq .CVSS "9"}}selected{{end}}>9.0+ Critical</option>
+              </select></span>
+            </label>
+            <label class="fb-field"><span>Signal</span>
+              <span class="select"><select name="badge">
+                <option value="">Any signal</option>
+                {{range .Badges}}<option value="{{.Value}}" {{if eq $.Badge .Value}}selected{{end}}>{{.Label}}</option>{{end}}
+              </select></span>
+            </label>
+          </div>
+          <div class="fb-group" role="group" aria-label="Published">
+            <div class="fb-field fb-range">
+              <span>Published</span>
+              <label><span class="sr-only">Published from</span><input type="date" name="since" value="{{.Since}}"></label>
+              <span class="fb-sep" aria-hidden="true">–</span>
+              <label><span class="sr-only">Published to</span><input type="date" name="until" value="{{.Until}}"></label>
+            </div>
+          </div>
+          <div class="fb-group fb-sort" role="group" aria-label="Sort">
+            <label class="fb-field"><span>Sort</span>
+              <span class="select"><select name="sort">
+                <option value="">Newest first</option>
+                <option value="score" {{if eq .Sort "score"}}selected{{end}}>Highest score</option>
+              </select></span>
+            </label>
+          </div>
+        </div>
+        </details>
+        {{if .Active}}
+        <div class="active-filters" aria-label="Active filters">
+          <span class="af-label">Active</span>
+          {{range .Active}}<a class="af-chip" href="{{.Remove}}" title="Remove this filter"><span class="af-key">{{.Label}}</span> {{.Value}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>{{end}}
+          <a class="af-clear" href="{{.Path}}">Clear all</a>
+        </div>
+        {{end}}
+      </form>
+      <div class="result-bar">
+        <p class="result-meta"><strong>{{thousands .Total}}</strong> {{if eq .Total 1}}record{{else}}records{{end}} · page {{thousands .Page}} of {{thousands .Pages}}</p>
+        {{template "searchhelp"}}
+      </div>
+      {{template "cvetable" dict "Rows" .Items "Hits" (invHits .Inv)}}
+      {{template "pagenav" .}}
+{{template "bottom" .}}

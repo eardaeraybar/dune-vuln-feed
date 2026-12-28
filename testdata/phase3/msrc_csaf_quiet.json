@@ -1,0 +1,3 @@
+{"document":{"title":"Office Example Remote Code Execution Vulnerability","tracking":{"id":"msrc_CVE-2026-0602","initial_release_date":"2026-12-08T08:00:00Z"}},
+ "vulnerabilities":[{"cve":"CVE-2026-0602","product_status":{"fixed":["1"]},
+  "threats":[{"category":"exploit_status","details":"Publicly Disclosed:No;Exploited:No;Latest Software Release:Exploitation Less Likely"}]}]}

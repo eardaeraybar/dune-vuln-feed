@@ -1,0 +1,54 @@
+{{define "cvetable"}}
+      <div class="table-wrap">
+        <table class="cves">
+          <thead>
+            <tr>
+              <th class="c-score" scope="col">Score</th>
+              <th scope="col">Vulnerability</th>
+              <th class="c-vendor" scope="col">Vendor / product</th>
+              <th class="c-num" scope="col">CVSS</th>
+              <th class="c-num c-epss" scope="col" title="EPSS: probability of exploitation in the next 30 days">EPSS</th>
+              <th class="c-badges" scope="col">Signals</th>
+              <th class="c-date" scope="col">Published</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{$hits := .Hits}}{{range .Rows}}
+            <tr{{with index $hits .ID}} class="in-inv"{{end}}>
+              <td class="c-score"><span class="pill s-{{scoreTier .Score}}" title="Dune score">{{with scoreInt .Score}}{{.}}{{else}}–{{end}}</span></td>
+              <td class="c-main"><a class="cve-id" href="/cve/{{.ID}}">{{.ID}}</a><span class="c-title">{{.Title}}</span>{{if .Badges}}<span class="c-inline-badges">{{range .Badges}}<span class="badge b-{{badgeClass .}}">{{.}}</span>{{end}}</span>{{end}}<span class="c-inline-meta">{{with pct .EPSSScore}}EPSS {{.}} · {{end}}{{dateOnly .Published}}</span></td>
+              <td class="c-vendor">{{template "software" dict "Hits" (index $hits .ID) "List" .VendorProducts}}</td>
+              <td class="c-num"><span class="sev s-{{cvssTier .CVSSScore}}">{{with score 1 .CVSSScore}}{{.}}{{else}}–{{end}}</span></td>
+              <td class="c-num c-epss">{{with pct .EPSSScore}}{{.}}{{else}}–{{end}}</td>
+              <td class="c-badges">{{range .Badges}}<span class="badge b-{{badgeClass .}}">{{.}}</span>{{end}}</td>
+              <td class="c-date" title="{{dateTime .Published}}">{{dateOnly .Published}}</td>
+            </tr>
+            {{else}}
+            <tr>
+              <td colspan="7" class="empty">No vulnerabilities match.</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+{{end}}
+{{define "software"}}{{with .Hits}}<span class="inv-tag" title="In your inventory: {{join .}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>{{index . 0}}</span>{{end}}{{if .List}}{{with index .List 0}}<span class="sw" title="{{softwareTitle $.List}}"><span>{{if .Product}}{{software .Product}}{{with software .Vendor}} <small class="muted">· {{.}}</small>{{end}}{{else}}{{software .Vendor}}{{end}}</span>{{with softwareMore $.List}}<small class="sw-more">+{{.}}</small>{{end}}</span>{{end}}{{end}}{{end}}
+{{define "pagenav"}}
+      <nav class="pager" aria-label="Pages">
+        {{if .Prev}}<a class="button ghost" href="{{.Prev}}">← Previous</a>{{end}}
+        {{if .Next}}<a class="button ghost" href="{{.Next}}">Next →</a>{{end}}
+      </nav>
+{{end}}
+{{define "searchhelp"}}
+      <details class="help">
+        <summary>Search syntax</summary>
+        <p>Combine free text, <code>"quoted phrases"</code> and filters; every condition must match.</p>
+        <ul>
+          <li><code>vendor:microsoft</code> · <code>product:exchange_server</code> · <code>package:npm/lodash</code> (or <code>package:lodash</code>)</li>
+          <li><code>cwe:CWE-79</code> · <code>year:2024</code> (CVE id year)</li>
+          <li><code>cvss:&gt;=9</code> · <code>epss:&gt;50%</code> · <code>score:&gt;=70</code> (operators <code>= &gt; &gt;= &lt; &lt;=</code>)</li>
+          <li><code>kev:true</code> · <code>itw:true</code> · <code>exploit:true</code> (any public exploit) · <code>exp:true</code> · <code>poc:true</code> · <code>nuclei:true</code> · <code>patch:false</code></li>
+        </ul>
+        <p class="muted">Unknown keys and invalid values are searched as plain text.</p>
+      </details>
+{{end}}

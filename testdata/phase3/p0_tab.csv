@@ -1,0 +1,4 @@
+CVE,Vendor,Product,Type,Description,Date Discovered,Date Patched,Advisory,Analysis URL,Root Cause Analysis,Reported By
+CVE-2026-125350,Google,Chrome,Memory Corruption,Use after free in XML,???,2026-11-09,https://chromereleases.googleblog.com/2026/11/stable-channel-update-for-desktop_018223192.html,???,,Anonymous
+CVE-2026-96951,Microsoft,Windows,Feature Bypass,Windows Shell Security Feature Bypass Vulnerability,???,2026-10-13,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-96951,???,,"Riku Bamba and Yuya Chudo with Fujitsu Limited, Benoit Sevens using Claude with Anthropic, yhw"
+CVE-2024-3400,Palo Alto Networks,PAN-OS,Logic/Design Flaw,Command injection in GlobalProtect,2024-04-10,2024-04-14,https://security.paloaltonetworks.com/CVE-2024-3400,,,Volexity

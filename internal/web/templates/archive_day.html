@@ -1,0 +1,39 @@
+{{template "top" .}}
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/archive">Archive</a> <span aria-hidden="true">/</span> <span>{{.Day}}</span></nav>
+      <div class="page-head">
+        <div>
+          <h1>{{longDate .Day}}</h1>
+          <p class="lede">{{thousands .Total}} {{if eq .Total 1}}CVE{{else}}CVEs{{end}} published · <a href="#changes">{{thousands .EventTotal}} {{if eq .EventTotal 1}}change{{else}}changes{{end}} recorded</a></p>
+        </div>
+        <div class="head-actions">
+          <a class="button ghost" href="{{.PrevDay}}">← Previous day</a>
+          {{with .NextDay}}<a class="button ghost" href="{{.}}">Next day →</a>{{end}}
+        </div>
+      </div>
+      <h2 class="section-title">Published CVEs <span class="count">{{thousands .Total}}</span></h2>
+      {{template "cvetable" dict "Rows" .Items "Hits" (invHits .Inv)}}
+      {{template "pagenav" .}}
+      <section class="card" id="changes">
+        <div class="card-head"><div><h2>Changes <span class="count">{{thousands .EventTotal}}</span></h2><p class="muted small">Events recorded this day for CVEs already known: KEV additions, exploitation reports, exploits, EPSS and CVSS changes, patches.</p></div></div>
+        {{if .Chips}}
+        <nav class="type-chips" aria-label="Change type">
+          <a href="{{.DefaultURL}}"{{if not .Type}} class="on" aria-current="true"{{end}}>Notable</a>
+          {{range .Chips}}<a href="{{.URL}}"{{if .On}} class="on" aria-current="true"{{end}}>{{.Label}} <span class="count">{{thousands .Count}}</span></a>{{end}}
+          <a href="{{.AllURL}}"{{if eq .Type "all"}} class="on" aria-current="true"{{end}}>All</a>
+        </nav>
+        {{end}}
+        {{with .QuietURL}}<p class="muted small">{{thousands $.Quiet}} “Patch available” {{if eq $.Quiet 1}}change is{{else}}changes are{{end}} hidden here (NVD tags patch references in bulk). <a href="{{.}}">Show them</a></p>{{end}}
+        {{if .Events}}
+        <ul class="events">
+          {{range .Events}}<li><time>{{.Time}}</time><a class="cve-chip" href="/cve/{{.CVEID}}">{{.CVEID}}</a><span class="ev-text"><strong>{{.Text}}</strong>{{with .Title}} <span class="muted">{{.}}</span>{{end}}</span></li>{{end}}
+        </ul>
+        {{if or .EvPrev .EvNext}}
+        <nav class="pager" aria-label="Change pages">
+          <span class="muted small">{{.EvFrom}}–{{.EvTo}} of {{thousands .EventShown}}</span>
+          {{with .EvPrev}}<a class="button ghost" href="{{.}}">← Earlier</a>{{end}}
+          {{with .EvNext}}<a class="button ghost" href="{{.}}">Later →</a>{{end}}
+        </nav>
+        {{end}}
+        {{else}}<p class="muted">{{if .EventTotal}}No changes of this type.{{else}}No changes recorded.{{end}}</p>{{end}}
+      </section>
+{{template "bottom" .}}

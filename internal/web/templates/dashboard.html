@@ -1,0 +1,119 @@
+{{template "top" .}}
+      <section class="hero">
+      {{template "dunes"}}
+      <div class="page-head">
+        <div>
+          <h1>Overview</h1>
+          <p class="lede">Exploitation and risk across all tracked CVEs · updated {{.Updated}}</p>
+        </div>
+        <div class="head-actions">
+          {{if and .CanEdit (not .Inv)}}<a class="button ghost" href="/inventory">Set up inventory</a>{{end}}<a class="button ghost" href="/trending">View trending</a>
+          {{if .CanEdit}}<a class="button" href="/subscriptions/new">Create alert</a>{{end}}
+        </div>
+      </div>
+      </section>
+
+      <section class="kpis" aria-label="Key figures">
+        {{range .KPIs}}
+        <a class="kpi" href="{{.Href}}">
+          <span class="kpi-label">{{.Label}}</span>
+          <span class="kpi-value">{{.Value}}</span>
+          <span class="kpi-foot">{{if .Delta}}<span class="delta{{if .Up}} up{{else if .Down}} down{{end}}">{{.Delta}}</span>{{end}}<span class="muted">{{.Hint}}</span></span>
+        </a>
+        {{end}}
+      </section>
+
+      <div class="dash-grid">
+        <div class="side-stack">
+          {{with .Inv}}
+          <section class="card flush inv-card">
+            <div class="card-head">
+              <div><h2>Your Inventory</h2><p class="muted small">CVEs with news in the last 7 days that touch your {{thousands .Items}} inventory items</p></div>
+              <a class="small" href="/inventory?check=7#check">See all →</a>
+            </div>
+            <div class="inv-stats">
+              <div><span class="inv-num">{{thousands .Total}}{{if .Truncated}}+{{end}}</span><span class="muted small">matching CVEs</span></div>
+              <div><span class="inv-num{{if .KEV}} bad{{end}}">{{.KEV}}</span><span class="muted small">in CISA KEV</span></div>
+              <div><span class="inv-num{{if .Exploit}} warn{{end}}">{{.Exploit}}</span><span class="muted small">with an exploit</span></div>
+            </div>
+            {{if .Top}}
+            <table class="list">
+              <tbody>
+                {{range .Top}}
+                <tr>
+                  <td class="c-main"><a class="cve-id" href="/cve/{{.CVEID}}">{{.CVEID}}</a><span class="c-title">{{.Title}}</span></td>
+                  <td class="c-why">{{if .KEV}}<span class="badge b-kev">CISA KEV</span>{{end}}{{if .Exploit}}<span class="badge b-exp">Exploit</span>{{end}}{{with .CVSS}}<span class="badge">CVSS {{num .}}</span>{{end}}{{range .Hits}}<span class="badge b-inv" title="In your inventory">{{.}}</span>{{end}}</td>
+                </tr>
+                {{end}}
+              </tbody>
+            </table>
+            {{else}}<p class="empty muted small">Nothing in your inventory had news this week.</p>{{end}}
+          </section>
+          {{end}}
+          <section class="card chart-card">
+            <div class="card-head">
+              <div><h2>CISA KEV Additions</h2><p class="muted small">Vulnerabilities confirmed exploited, per month · last 12 months</p></div>
+              <a class="small" href="/high-risk?badge=kev">View KEV CVEs →</a>
+            </div>
+            <svg class="chart bars" viewBox="0 0 {{.Chart.Width}} {{.Chart.Height}}" role="img" aria-label="CISA KEV additions per month">
+              {{range .Chart.Grid}}<line class="grid" x1="40" x2="{{$.Chart.Width}}" y1="{{.Y}}" y2="{{.Y}}"/><text class="ylab" x="30" y="{{.Y}}" dy="4">{{.Label}}</text>{{end}}
+              {{range .Chart.Bars}}<g{{if .Current}} class="current"{{end}}><title>{{.Title}}</title><rect x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="6"/><text class="xlab" x="{{.LabelX}}" y="{{$.Chart.Height}}" dy="-8">{{.Label}}</text>{{if .Count}}<text class="vlab" x="{{.LabelX}}" y="{{.Y}}" dy="-6">{{.Count}}</text>{{end}}</g>{{end}}
+            </svg>
+          </section>
+
+          <section class="card flush">
+            <div class="card-head">
+              <div><h2>Needs Attention</h2><p class="muted small">New KEV entries, exploitation reports, public exploits and EPSS jumps</p></div>
+              <a class="small" href="/trending">See all →</a>
+            </div>
+            <table class="list">
+              <tbody>
+                {{range .Attention}}
+                <tr>
+                  <td class="c-score"><span class="pill s-{{scoreTier .Score}}">{{with scoreInt .Score}}{{.}}{{else}}–{{end}}</span></td>
+                  <td class="c-main"><a class="cve-id" href="/cve/{{.ID}}">{{.ID}}</a><span class="c-title">{{.Title}}</span></td>
+                  <td class="c-why">{{range .Whys}}<span class="badge b-{{.Class}} why" title="{{.Full}}">{{.Short}} <small>{{.Date}}</small></span>{{end}}</td>
+                </tr>
+                {{else}}
+                <tr><td class="empty">Nothing needs attention this week.</td></tr>
+                {{end}}
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div class="side-stack">
+          <section class="card">
+            <div class="card-head"><div><h2>High-Risk CVEs by Dune Score</h2><p class="muted small">{{thousands .D.HighRisk}} high-risk CVEs, by fix priority</p></div></div>
+            <ul class="dist">
+              {{range .D.Tiers}}
+              <li>
+                <div class="dist-row"><span class="dot s-{{.Tier}}"></span><span>{{.Label}}</span><strong>{{thousands .Count}}</strong></div>
+                <progress class="s-{{.Tier}}" max="{{$.TierMax}}" value="{{.Count}}">{{.Count}}</progress>
+              </li>
+              {{end}}
+            </ul>
+            <p class="muted small dist-note">High risk is a yes/no state; the score ranks what to fix first. A high-risk CVE scores low when a single signal holds, e.g. a public PoC for a critical CVSS with no exploitation or EPSS evidence.{{if eq $.User.Role "admin"}} <a href="/about#score">How the score works</a>{{end}}</p>
+          </section>
+          <section class="card">
+            <div class="card-head"><div><h2>Most Exploited Vendors</h2><p class="muted small">CISA KEV additions · 90 days</p></div></div>
+            <ul class="dist">
+              {{range .D.TopVendors}}
+              <li>
+                <div class="dist-row"><a href="/vendor/{{lower .Name}}">{{.Name}}</a><strong>{{thousands .Count}}</strong></div>
+                <progress max="{{$.VendorMax}}" value="{{.Count}}">{{.Count}}</progress>
+              </li>
+              {{else}}<li class="muted">No KEV additions in 90 days.</li>{{end}}
+            </ul>
+          </section>
+          <section class="card">
+            <div class="card-head"><div><h2>Early Warnings</h2><p class="muted small">Latest advisories and disclosures</p></div><a class="small" href="/news">All →</a></div>
+            <ul class="feed">
+              {{range .D.News}}
+              <li><span class="feed-src">{{.Source}}</span><span class="feed-title">{{.Title}}</span><span class="muted small">{{dateOnly .Seen}}</span></li>
+              {{else}}<li class="muted">No items yet.</li>{{end}}
+            </ul>
+          </section>
+        </div>
+      </div>
+{{template "bottom" .}}

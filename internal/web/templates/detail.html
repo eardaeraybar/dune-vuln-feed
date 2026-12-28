@@ -1,0 +1,173 @@
+{{template "top" .}}
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="{{.CrumbURL}}">{{.Crumb}}</a> <span aria-hidden="true">/</span> <span>{{.CVE.ID}}</span></nav>
+      <div class="cve-head">
+        <div class="cve-head-main">
+          {{if ne .Heading .CVE.ID}}<p class="eyebrow mono">{{.CVE.ID}}</p>{{end}}
+          <h1{{if eq .Heading .CVE.ID}} class="mono-h"{{end}}>{{.Heading}}</h1>
+          <div class="tags">
+            {{with .Risk}}{{if .High}}<span class="badge b-kev">High risk</span>{{end}}{{end}}
+            {{with .KEV}}<span class="badge b-kev">CISA KEV</span>{{end}}
+            {{range head 12 .VendorLinks}}{{template "vendortag" .}}{{end}}
+            {{range head 12 .ProductLinks}}{{template "producttag" .}}{{end}}
+            {{range .CVE.CWE}}<span class="tag subtle mono">{{.}}</span>{{end}}
+          </div>
+          {{$v := tail 12 .VendorLinks}}{{$p := tail 12 .ProductLinks}}{{if or $v $p}}
+          <details class="more-tags">
+            <summary>{{with $v}}{{len .}} more vendors{{end}}{{if and $v $p}} and {{end}}{{with $p}}{{len .}} more products{{end}}</summary>
+            <div class="tags">{{range $v}}{{template "vendortag" .}}{{end}}{{range $p}}{{template "producttag" .}}{{end}}</div>
+          </details>{{end}}
+          {{if .InvHits}}
+          <div class="inv-strip hit" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><strong>Affects your inventory</strong>{{range .InvHits}}<span class="inv-hit">{{.}}</span>{{end}}<a href="/inventory">Open inventory →</a></div>
+          {{else if .InvAdded}}
+          <div class="inv-strip" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Added to your inventory. Inventory alerts will report this software from now on.</span><a href="/inventory">Open inventory →</a></div>
+          {{else if and .InvAdd .CanEdit}}
+          <form class="inv-strip quiet" method="post" action="/inventory/import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span class="muted">{{if .InvCount}}Not in your inventory{{else}}Your inventory is empty{{end}}</span>
+            <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="back" value="/cve/{{.CVE.ID}}"><input type="hidden" name="source" value="Added from CVE pages">
+            <textarea name="items" hidden>{{range .InvAdd}}{{.}}
+{{end}}</textarea>
+            <span class="inv-names">{{range .InvAdd}}<span class="tag subtle">{{inventoryLine .}}</span>{{end}}</span>
+            <button class="ghost sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{if gt (len .InvAdd) 1}}Add all to inventory{{else}}Add to inventory{{end}}</button>
+          </form>
+          {{end}}
+        </div>
+      </div>
+
+      <div class="cve-layout">
+        <div class="cve-main">
+          <section class="panel">
+            <h2>Description</h2>
+            {{if .CVE.Description}}<p class="description">{{.CVE.Description}}</p>{{else}}<p class="muted">CVE.org and NVD have not described this CVE yet.</p>{{end}}
+          </section>
+
+          <section class="panel">
+            <h2>Exploitation</h2>
+            <ul class="facts">
+              {{range .Signals}}<li><span class="fact-label">{{.Label}}</span>{{with .Detail}}<span class="muted">{{.}}</span>{{end}}{{if .Safe}} <a href="{{.URL}}" rel="noopener noreferrer nofollow">source ↗</a>{{end}}</li>{{end}}
+              {{range head 10 .Exploits}}{{template "exploit" .}}{{end}}
+              {{if and (not .Signals) (not .Exploits)}}<li class="muted">No exploitation reports or public exploits known.</li>{{end}}
+            </ul>
+            {{with tail 10 .Exploits}}<details class="more"><summary>Show {{len .}} more</summary><ul class="facts">{{range .}}{{template "exploit" .}}{{end}}</ul></details>{{end}}
+            {{if .Exploits}}<p class="warn small">Public exploit code is third-party and unreviewed. Run it only in an isolated lab.</p>{{end}}
+          </section>
+
+          <section class="panel">
+            <h2>Advisories</h2>
+            <ul class="facts">
+              {{range head 10 .Advisories}}{{template "advisory" .}}
+              {{else}}<li class="muted">No vendor advisories yet.</li>{{end}}
+            </ul>
+            {{with tail 10 .Advisories}}<details class="more"><summary>Show {{len .}} more</summary><ul class="facts">{{range .}}{{template "advisory" .}}{{end}}</ul></details>{{end}}
+          </section>
+
+          {{if .Affected}}
+          <section class="panel">
+            <h2>Affected Packages</h2>
+            <div class="table-wrap">
+              <table class="compact">
+                <thead><tr><th scope="col">Ecosystem</th><th scope="col">Package</th><th scope="col">Introduced</th><th scope="col">Fixed</th></tr></thead>
+                <tbody>{{range head 20 .Affected}}{{template "affected" .}}{{end}}</tbody>
+              </table>
+            </div>
+            {{with tail 20 .Affected}}<details class="more"><summary>Show {{len .}} more</summary><div class="table-wrap"><table class="compact"><thead><tr><th scope="col">Ecosystem</th><th scope="col">Package</th><th scope="col">Introduced</th><th scope="col">Fixed</th></tr></thead><tbody>{{range .}}{{template "affected" .}}{{end}}</tbody></table></div></details>{{end}}
+          </section>
+          {{end}}
+
+          <section class="panel">
+            <h2>References</h2>
+            {{if not .CVE.References}}<p class="muted">No references yet.</p>{{end}}
+            {{range .Groups}}{{if .Links}}
+            <h3>{{.Name}}</h3>
+            <ul class="links">
+              {{range head 10 .Links}}{{template "reflink" .}}{{end}}
+            </ul>
+            {{with tail 10 .Links}}<details class="more"><summary>Show {{len .}} more</summary><ul class="links">{{range .}}{{template "reflink" .}}{{end}}</ul></details>{{end}}
+            {{end}}{{end}}
+          </section>
+
+          <section class="panel">
+            <h2>Timeline</h2>
+            <ol class="timeline">
+              {{range .Events}}<li><time datetime="{{.CreatedAt}}">{{dateTime .CreatedAt}}</time><span>{{.Text}}</span></li>
+              {{else}}<li class="muted">No changes recorded yet.</li>{{end}}
+            </ol>
+            {{if .History}}
+            <details>
+              <summary>NVD change history ({{len .History}})</summary>
+              <ol class="timeline">{{range .History}}<li><time>{{dateOnly .Created}}</time><span>{{.EventName}}{{with .Summary}} <span class="muted">· {{.}}</span>{{end}}</span></li>{{end}}</ol>
+            </details>
+            {{end}}
+          </section>
+        </div>
+
+        <aside class="cve-side">
+          <section class="panel score-panel{{with .Score}} s-{{scoreTier .Score}}{{end}}">
+          {{with .Score}}{{$tier := scoreTier .Score}}
+            <div class="score-top">
+              <div>
+                <p class="side-label">Dune Score</p>
+                <p class="score-big"><span class="score-num">{{.Score}}</span><span class="score-of">/ 100</span></p>
+              </div>
+              <span class="tier-chip">{{if eq $tier "crit"}}Critical{{else if eq $tier "high"}}High{{else if eq $tier "med"}}Medium{{else}}Low{{end}} priority</span>
+            </div>
+            <progress class="score-meter" value="{{.Score}}" max="100">{{.Score}} of 100</progress>
+            <ul class="breakdown">
+              {{range .Components}}
+              <li{{if not .Points}} class="zero"{{end}}>
+                <div class="bd-row"><span>{{.Name}}</span><span class="bd-pts"><strong>{{.Points}}</strong>/{{.Max}}</span></div>
+                <progress value="{{.Points}}" max="{{.Max}}">{{.Points}} of {{.Max}}</progress>
+                <p class="bd-why">{{.Why}}</p>
+              </li>
+              {{end}}
+            </ul>
+            {{if eq $.User.Role "admin"}}<a class="side-link" href="/about#score">How the score works →</a>{{end}}
+          {{end}}
+
+            <div class="side-sec">
+            <p class="side-label">Severity</p>
+            {{$ct := cvssTier .CVE.CVSSScore}}
+            <div class="cvss-row">
+              <span class="cvss-chip s-{{$ct}}">{{with score 1 .CVE.CVSSScore}}{{.}}{{else}}–{{end}}</span>
+              <div>
+                <strong class="cvss-name">{{if eq $ct "crit"}}Critical{{else if eq $ct "high"}}High{{else if eq $ct "med"}}Medium{{else if eq $ct "low"}}Low{{else}}Not scored{{end}}</strong>
+                <span class="muted small">{{with .CVE.CVSSVersion}}CVSS {{.}}{{else}}CVSS{{end}}</span>
+              </div>
+            </div>
+            {{with .CVE.CVSSVector}}<code class="vector">{{range vectorParts .}}{{.}}<wbr>{{end}}</code>{{end}}
+            <dl class="side-dl">
+              {{with .Risk}}
+              <dt>Status</dt>
+              <dd>{{if .High}}<span class="dot-txt on">High risk</span> <span class="muted">since {{dateOnly .Since}}</span>{{else}}<span class="dot-txt">Not high risk</span>{{end}}</dd>
+              {{if .Reasons}}<dt>Why</dt><dd class="chips">{{range .Reasons}}<span class="tag subtle">{{reasonLabel .}}</span>{{end}}</dd>{{end}}
+              {{end}}
+              <dt>Published</dt><dd>{{with dateOnly .CVE.Published}}{{.}}{{else}}–{{end}}</dd>
+              <dt>Updated</dt><dd>{{with dateOnly .CVE.LastModified}}{{.}}{{else}}–{{end}}</dd>
+            </dl>
+            </div>
+
+          {{with .KEV}}
+            <div class="side-sec kev">
+            <p class="side-label">CISA KEV</p>
+            <dl class="side-dl">
+              <dt>Added</dt><dd>{{.DateAdded}}</dd>
+              <dt>Due date</dt><dd>{{.DueDate}}</dd>
+              <dt>Ransomware</dt><dd>{{.KnownRansomware}}</dd>
+            </dl>
+            </div>
+          {{end}}
+
+          </section>
+
+          {{if .CanEdit}}<section class="panel cta">
+            <p class="side-label">Get Alerted</p>
+            <p class="small">Hear when {{with .AlertVendor}}<strong>{{.}}</strong> CVEs are{{else}}CVEs like this are{{end}} added to KEV, exploited in the wild or get a public exploit.</p>
+            <a class="button" href="/subscriptions/new{{with .AlertVendor}}?vendors={{.}}{{end}}">{{with .AlertVendor}}Alert me about {{.}}{{else}}Create an alert{{end}}</a>
+          </section>{{end}}
+        </aside>
+      </div>
+{{template "bottom" .}}
+{{define "vendortag"}}{{if .URL}}<a class="tag" href="{{.URL}}">{{.Name}}</a>{{else}}<span class="tag">{{.Name}}</span>{{end}}{{end}}
+{{define "producttag"}}{{if .URL}}<a class="tag subtle" href="{{.URL}}">{{.Name}}</a>{{else}}<span class="tag subtle">{{.Name}}</span>{{end}}{{end}}
+{{define "exploit"}}<li>{{if eq .Kind "exp"}}<span class="badge b-exp">EXP</span>{{else if eq .Kind "poc"}}<span class="badge b-poc">PoC</span>{{else}}<span class="badge">Repo</span>{{end}}{{if .Safe}}<a href="{{.URL}}" rel="noopener noreferrer nofollow">{{.LinkText}}</a>{{else}}{{.Source}} · {{.URL}}{{end}} <span class="muted small">{{if eq .Kind "ref"}}related, not an exploit · {{else if not .Verified}}unverified{{if eq .Grade "candidate"}}, CVE id only{{end}} · {{end}}{{with .Published}}created {{dateOnly .}} · {{end}}first seen {{dateOnly .FirstSeen}}</span>{{if .Description}}<span class="muted small fact-desc">{{.Description}}</span>{{end}}</li>{{end}}
+{{define "advisory"}}<li><span class="fact-label">{{.Label}}</span>{{if .Safe}}<a href="{{.URL}}" rel="noopener noreferrer nofollow">{{.Detail}}</a>{{else}}{{.Detail}}{{end}}</li>{{end}}
+{{define "reflink"}}<li>{{if .Safe}}<a href="{{.URL}}" rel="noopener noreferrer nofollow">{{.URL}}</a>{{else}}{{.URL}}{{end}}</li>{{end}}
+{{define "affected"}}<tr><td>{{.Ecosystem}}</td><td class="mono">{{$p := packagePath .Ecosystem .Package}}{{if $p}}<a href="{{$p}}">{{.Package}}</a>{{else}}{{.Package}}{{end}}</td><td class="mono">{{.Introduced}}</td><td class="mono">{{with .Fixed}}<span class="ok">{{.}}</span>{{else}}<span class="badge b-kev">no fix</span>{{end}}</td></tr>{{end}}

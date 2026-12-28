@@ -1,0 +1,7 @@
+"0day ""In the Wild"""
+Last updated: 2023-04-20
+
+"This spreadsheet is used to track cases of zero-day exploits that were detected ""in the wild"". This means the 
+vulnerability was detected in real attacks against users as a zero-day vulnerability (i.e. not known to the 
+public or the vendor at the time of detection). This data is collected from a range of public sources. We include 
+relevant link

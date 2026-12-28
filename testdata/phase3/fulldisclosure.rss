@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Full Disclosure</title>
+    <link>https://seclists.org/#fulldisclosure</link>
+<!-- MHonArc v2.6.19 -->
+  <item>
+    <title>Example CMS 1.0 Server-Side Request Forgery</title>
+    <link>https://seclists.org/fulldisclosure/2026/Dec/39</link>
+    <description>&lt;p&gt;Posted by Example Researcher on Dec 16&lt;/p&gt;Example text.&lt;br&gt;</description>
+    <pubDate>Thu, 17 Dec 2026 03:53:29 GMT</pubDate>
+    <guid isPermaLink="true">https://seclists.org/fulldisclosure/2026/Dec/39</guid>
+  </item>
+  <item>
+    <title>Example CMS 1.0 Arbitrary Local File Read	via Import</title>
+    <link>https://seclists.org/fulldisclosure/2026/Dec/46</link>
+    <description>&lt;p&gt;Posted by Example Researcher on Dec 16&lt;/p&gt;Example text.&lt;br&gt;</description>
+    <pubDate>Thu, 17 Dec 2026 03:53:36 GMT</pubDate>
+    <guid isPermaLink="true">https://seclists.org/fulldisclosure/2026/Dec/46</guid>
+  </item>
+  <item>
+    <title>Example Router Command Injection</title>
+    <link>https://seclists.org/fulldisclosure/2026/Dec/45</link>
+    <description>&lt;p&gt;Posted by Example Researcher on Dec 16&lt;/p&gt;Example text.&lt;br&gt;</description>
+    <pubDate>Thu, 17 Dec 2026 03:53:35 GMT</pubDate>
+    <guid isPermaLink="true">https://seclists.org/fulldisclosure/2026/Dec/45</guid>
+  </item>
+  </channel>
+</rss>

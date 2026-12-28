@@ -1,0 +1,104 @@
+{{define "mark"}}<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="mark-clip-{{.}}"><circle cx="12" cy="12" r="12"/></clipPath></defs><g clip-path="url(#mark-clip-{{.}})"><rect width="24" height="24" fill="#143243"/><circle cx="8" cy="7.6" r="2.7" fill="#4fc3ff"/><path d="M0 19C5 18 10 15 15 8.5C17.5 12 20.500 14 24 15V24H0Z" fill="#e6cb9e"/><path d="M15 8.5C17.500 12 20.500 14 24 15V24H9.500C14.500 20.500 16.500 15 15 8.500Z" fill="#8a6238"/></g></svg>{{end}}
+{{define "dunes"}}<svg class="dunes" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs><linearGradient id="dn-sky" x1="0" y1="0" x2="0" y2="1"><stop class="dn-sky-1" offset="0"/><stop class="dn-sky-2" offset=".78"/></linearGradient></defs><rect width="1600" height="420" fill="url(#dn-sky)"/><g class="dn-star"><circle cx="1123" cy="150" r="1.6"/><circle cx="1458" cy="137" r="0.7"/><circle cx="1215" cy="81" r="1.2"/><circle cx="1322" cy="45" r="1.2"/><circle cx="1004" cy="162" r="1.2"/><circle cx="1470" cy="34" r="0.9"/><circle cx="1134" cy="99" r="0.7"/><circle cx="927" cy="11" r="0.9"/><circle cx="1040" cy="102" r="1.6"/><circle cx="1343" cy="132" r="1.2"/><circle cx="1396" cy="34" r="0.7"/><circle cx="1407" cy="142" r="0.7"/><circle cx="1220" cy="141" r="0.7"/><circle cx="1586" cy="51" r="0.7"/><circle cx="1184" cy="36" r="1.2"/><circle cx="1031" cy="103" r="1.2"/><circle cx="1409" cy="31" r="1.2"/><circle cx="1250" cy="160" r="0.9"/><circle cx="972" cy="161" r="1.2"/><circle cx="563" cy="154" r="0.7"/><circle cx="1577" cy="10" r="1.6"/><circle cx="992" cy="150" r="0.7"/><circle cx="1238" cy="129" r="1.6"/><circle cx="1103" cy="110" r="0.9"/><circle cx="1566" cy="140" r="0.9"/><circle cx="660" cy="55" r="1.2"/><circle cx="1532" cy="138" r="1.6"/><circle cx="1513" cy="99" r="1.2"/><circle cx="929" cy="12" r="1.6"/><circle cx="1347" cy="132" r="0.9"/><circle cx="1100" cy="81" r="1.6"/><circle cx="1093" cy="169" r="1.6"/><circle cx="906" cy="39" r="0.7"/><circle cx="1405" cy="156" r="0.9"/><circle cx="1014" cy="30" r="1.6"/><circle cx="1522" cy="117" r="0.7"/><circle cx="982" cy="168" r="0.9"/></g><circle class="dn-moon" cx="1010" cy="112" r="34"/><circle class="dn-moon-2" cx="1092" cy="74" r="13"/><path class="dn-far" d="M0 268C150 262 250 226 372 214C480 240 560 262 700 252C850 240 930 206 1040 196C1160 226 1270 250 1390 238C1480 228 1540 214 1600 210V420H0Z"/><path class="dn-mid-lit" d="M0 316C170 312 330 286 480 222C560 262 660 300 800 306C960 304 1130 280 1290 206C1370 246 1480 282 1600 288V420H0Z"/><path class="dn-mid-shade" d="M480 222C560 262 660 300 800 306V420H330C470 372 530 300 480 222Z"/><path class="dn-mid-shade" d="M1290 206C1370 246 1480 282 1600 288V420H1130C1290 368 1350 290 1290 206Z"/><path class="dn-near-lit" d="M0 340C120 352 220 372 330 372C520 366 720 340 890 262C1000 316 1180 356 1340 356C1450 352 1530 336 1600 318V420H0Z"/><path class="dn-near-shade" d="M890 262C1000 316 1180 356 1340 356C1450 352 1530 336 1600 318V420H700C880 384 960 330 890 262Z"/></svg>{{end}}
+{{define "icon"}}{{if eq . "notifications"}}<path d="M21 3 10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>{{else if eq . "overview"}}<rect x="3" y="3" width="7.5" height="9" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="5" rx="1.5"/><rect x="3" y="15" width="7.5" height="6" rx="1.5"/><rect x="13.5" y="11" width="7.5" height="10" rx="1.5"/>{{else if eq . "risk"}}<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>{{else if eq . "trending"}}<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>{{else if eq . "supply-chain"}}<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/>{{else if eq . "news"}}<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>{{else if eq . "all"}}<path d="M4 6h16M4 12h16M4 18h16"/>{{else if eq . "archive"}}<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>{{else if eq . "alerts"}}<path d="M4 4h16v12H5.5L4 17.5z"/><path d="M8 9h8M8 12h5"/>{{else if eq . "inventory"}}<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>{{else if eq . "admin"}}<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>{{else if eq . "about"}}<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>{{else if eq . "moon"}}<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>{{else if eq . "sun"}}<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>{{else if eq . "search"}}<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>{{end}}{{end}}
+{{define "navlink"}}<a href="{{.Href}}" aria-label="{{.Label}}" title="{{.Label}}"{{if eq .Key .Nav}} class="active" aria-current="page"{{end}}><svg viewBox="0 0 24 24" aria-hidden="true">{{template "icon" .Key}}</svg><span>{{.Label}}</span></a>{{end}}
+{{define "top"}}<!doctype html>
+<html lang="en"{{if eq .Theme "dark"}} class="dark"{{end}}>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{if .PageTitle}}{{.PageTitle}} - {{end}}Dune</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="color-scheme" content="{{if eq .Theme "dark"}}dark{{else}}light{{end}}">
+    <link rel="icon" href="/static/icon.svg?v={{cssVersion}}" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/app.css?v={{cssVersion}}">
+    <link rel="stylesheet" href="/static/pages.css?v={{cssVersion}}">
+  </head>
+  <body class="{{if .User}}app{{else}}auth{{end}}">
+    <a class="skip" href="#main">Skip to content</a>
+    {{if .User}}
+    <aside class="sidebar" aria-label="Main">
+      <a class="brand" href="/" aria-label="Dune home">
+        {{template "mark" "side"}}
+        <span class="brand-name">Dune</span>
+        <span class="brand-sub">Vulnerability Intelligence</span>
+      </a>
+      <nav class="side-nav">
+        {{template "navlink" (dict "Href" "/" "Key" "overview" "Label" "Overview" "Nav" .Nav)}}
+        <p class="nav-group">Monitor</p>
+        {{template "navlink" (dict "Href" "/high-risk" "Key" "risk" "Label" "High Risk" "Nav" .Nav)}}
+        {{template "navlink" (dict "Href" "/trending" "Key" "trending" "Label" "Trending" "Nav" .Nav)}}
+        {{template "navlink" (dict "Href" "/news" "Key" "news" "Label" "Early Warnings" "Nav" .Nav)}}
+        {{template "navlink" (dict "Href" "/supply-chain" "Key" "supply-chain" "Label" "Supply Chain" "Nav" .Nav)}}
+        <p class="nav-group">Explore</p>
+        {{template "navlink" (dict "Href" "/cves" "Key" "all" "Label" "All CVEs" "Nav" .Nav)}}
+        {{template "navlink" (dict "Href" "/archive" "Key" "archive" "Label" "Archive" "Nav" .Nav)}}
+        <p class="nav-group">Tools</p>
+        {{template "navlink" (dict "Href" "/inventory" "Key" "inventory" "Label" "Inventory" "Nav" .Nav)}}
+        {{template "navlink" (dict "Href" "/account" "Key" "alerts" "Label" "Alerts" "Nav" .Nav)}}
+        {{template "navlink" (dict "Href" "/notifications" "Key" "notifications" "Label" "Notifications" "Nav" .Nav)}}
+        {{if eq .User.Role "admin"}}
+        <p class="nav-group">Administration</p>
+        {{template "navlink" (dict "Href" "/admin" "Key" "admin" "Label" "Admin Console" "Nav" .Nav)}}
+        {{end}}
+      </nav>
+      {{if eq .User.Role "admin"}}<div class="side-foot">
+        {{template "navlink" (dict "Href" "/about" "Key" "about" "Label" "About & Sources" "Nav" .Nav)}}
+      </div>{{end}}
+    </aside>
+    <div class="shell">
+      <header class="topbar">
+        <form class="quick-search" method="get" action="/cves" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">{{template "icon" "search"}}</svg>
+          <input name="q" type="search" placeholder="Search CVE, vendor:, product:, kev:true …" aria-label="Search CVEs" maxlength="512">
+        </form>
+        <div class="user-menu">
+          <form method="post" action="/theme" class="inline"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="back" value="{{.Here}}">
+            <button class="icon-btn" title="{{if eq .Theme "dark"}}Light{{else}}Dark{{end}} theme" aria-label="Switch to {{if eq .Theme "dark"}}light{{else}}dark{{end}} theme"><svg viewBox="0 0 24 24" aria-hidden="true">{{if eq .Theme "dark"}}{{template "icon" "sun"}}{{else}}{{template "icon" "moon"}}{{end}}</svg></button>
+          </form>
+          <span class="topbar-sep" aria-hidden="true"></span>
+          <details class="user-dd">
+            <summary aria-label="Account menu for {{.User.Username}}">
+              <span class="avatar" aria-hidden="true">{{initial .User.Username}}</span>
+              <span class="user-meta"><strong>{{.User.Username}}</strong><small>{{if eq .User.Role "admin"}}Administrator{{else}}Analyst{{end}}</small></span>
+              <svg class="dd-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="dd-panel">
+              <div class="dd-head">
+                <span class="avatar lg" aria-hidden="true">{{initial .User.Username}}</span>
+                <span><strong>{{.User.Username}}</strong><small>{{if eq .User.Role "admin"}}Administrator{{else}}Analyst{{end}}</small></span>
+              </div>
+              <nav class="dd-list" aria-label="Account">
+                <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alerts</a>
+                <a href="/account/password"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2m-5 5 3 3m-6-6 3 3"/></svg>Change Password</a>
+                {{if eq .User.Role "admin"}}<a href="/admin"><svg viewBox="0 0 24 24" aria-hidden="true">{{template "icon" "admin"}}</svg>Admin Console</a>{{end}}
+              </nav>
+              <form method="post" action="/logout" class="dd-foot"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="dd-signout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Sign Out</button></form>
+            </div>
+          </details>
+        </div>
+      </header>
+      <main id="main">
+    {{else}}
+    {{template "dunes"}}
+    <main id="main" class="auth-main">
+      <div class="auth-brand">
+        {{template "mark" "auth"}}
+        <div><strong>Dune</strong><small>Vulnerability Intelligence</small></div>
+      </div>
+    {{end}}
+{{end}}
+{{define "bottom"}}
+    </main>
+    {{if .User}}
+      <footer class="app-foot">
+        <span>Data: NVD, CISA KEV, FIRST EPSS, CVE.org, OSV, vendor advisories. This product uses the NVD API but is not endorsed or certified by the NVD.</span>
+      </footer>
+    </div>
+    {{else}}
+    <p class="auth-foot">Internal system · authorised users only</p>
+    {{end}}
+    <script src="/static/menu.js?v={{cssVersion}}" defer></script>
+</body>
+</html>
+{{end}}

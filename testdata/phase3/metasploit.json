@@ -1,0 +1,199 @@
+{
+ "auxiliary_admin/2wire/xslt_password_reset": {
+  "name": "2Wire Cross-Site Request Forgery Password Reset Vulnerability",
+  "fullname": "auxiliary/admin/2wire/xslt_password_reset",
+  "aliases": [],
+  "rank": 300,
+  "disclosure_date": "2007-08-15",
+  "type": "auxiliary",
+  "author": [
+   "Example Author"
+  ],
+  "description": "Example description.",
+  "references": [
+   "CVE-2007-4387",
+   "OSVDB-37667",
+   "BID-36075",
+   "URL-https://seclists.org/bugtraq/2007/Aug/225"
+  ],
+  "platform": "",
+  "arch": "",
+  "rport": 80,
+  "autofilter_ports": [
+   80,
+   8080,
+   443,
+   8000,
+   8888,
+   8880,
+   8008,
+   3000,
+   8443
+  ],
+  "autofilter_services": [
+   "http",
+   "https"
+  ],
+  "targets": null,
+  "mod_time": "2025-05-21 08:32:40 +0000",
+  "path": "/modules/auxiliary/admin/2wire/xslt_password_reset.rb",
+  "is_install_path": true,
+  "ref_name": "admin/2wire/xslt_password_reset",
+  "check": false,
+  "post_auth": false,
+  "default_credential": false,
+  "notes": {
+   "Stability": [
+    "crash-safe"
+   ],
+   "SideEffects": [
+    "ioc-in-logs",
+    "config-changes"
+   ],
+   "Reliability": []
+  },
+  "session_types": false,
+  "needs_cleanup": false,
+  "actions": []
+ },
+ "exploit_linux/http/panos_telemetry_cmd_exec": {
+  "name": "Palo Alto Networks PAN-OS Unauthenticated Remote Code Execution",
+  "fullname": "exploit/linux/http/panos_telemetry_cmd_exec",
+  "aliases": [],
+  "rank": 600,
+  "disclosure_date": "2024-04-12",
+  "type": "exploit",
+  "author": [
+   "Example Author"
+  ],
+  "description": "Example description.",
+  "references": [
+   "CVE-2024-3400",
+   "EDB-51996",
+   "URL-https://security.paloaltonetworks.com/CVE-2024-3400",
+   "URL-https://www.volexity.com/blog/2024/04/12/zero-day-exploitation-of-unauthenticated-remote-code-execution-vulnerability-in-globalprotect-cve-2024-3400/",
+   "URL-https://attackerkb.com/topics/SSTk336Tmf/cve-2024-3400/rapid7-analysis"
+  ],
+  "platform": "Linux,Unix",
+  "arch": "cmd",
+  "rport": 443,
+  "autofilter_ports": [
+   80,
+   8080,
+   443,
+   8000,
+   8888,
+   8880,
+   8008,
+   3000,
+   8443
+  ],
+  "autofilter_services": [
+   "http",
+   "https"
+  ],
+  "targets": [
+   "Default"
+  ],
+  "mod_time": "2026-06-03 06:46:27 +0000",
+  "path": "/modules/exploits/linux/http/panos_telemetry_cmd_exec.rb",
+  "is_install_path": true,
+  "ref_name": "linux/http/panos_telemetry_cmd_exec",
+  "check": true,
+  "post_auth": false,
+  "default_credential": false,
+  "notes": {
+   "Stability": [
+    "crash-safe"
+   ],
+   "Reliability": [
+    "repeatable-session"
+   ],
+   "SideEffects": [
+    "ioc-in-logs",
+    "artifacts-on-disk"
+   ]
+  },
+  "session_types": false,
+  "needs_cleanup": true
+ },
+ "post_aix/hashdump": {
+  "name": "AIX Gather Dump Password Hashes",
+  "fullname": "post/aix/hashdump",
+  "aliases": [],
+  "rank": 300,
+  "disclosure_date": null,
+  "type": "post",
+  "author": [
+   "Example Author"
+  ],
+  "description": "Example description.",
+  "references": [
+   "ATT&CK-T1003.008"
+  ],
+  "platform": "AIX",
+  "arch": "",
+  "rport": null,
+  "autofilter_ports": null,
+  "autofilter_services": null,
+  "targets": null,
+  "mod_time": "2025-09-16 18:31:30 +0000",
+  "path": "/modules/post/aix/hashdump.rb",
+  "is_install_path": true,
+  "ref_name": "aix/hashdump",
+  "check": false,
+  "post_auth": false,
+  "default_credential": false,
+  "notes": {
+   "Stability": [
+    "crash-safe"
+   ],
+   "SideEffects": [],
+   "Reliability": []
+  },
+  "session_types": [
+   "shell"
+  ],
+  "needs_cleanup": null,
+  "actions": []
+ },
+ "post_android/capture/screen": {
+  "name": "Android Screen Capture",
+  "fullname": "post/android/capture/screen",
+  "aliases": [],
+  "rank": 300,
+  "disclosure_date": null,
+  "type": "post",
+  "author": [
+   "Example Author"
+  ],
+  "description": "Example description.",
+  "references": [],
+  "platform": "Android",
+  "arch": "",
+  "rport": null,
+  "autofilter_ports": null,
+  "autofilter_services": null,
+  "targets": null,
+  "mod_time": "2025-04-27 01:56:49 +0000",
+  "path": "/modules/post/android/capture/screen.rb",
+  "is_install_path": true,
+  "ref_name": "android/capture/screen",
+  "check": false,
+  "post_auth": false,
+  "default_credential": false,
+  "notes": {
+   "Stability": [
+    "crash-safe"
+   ],
+   "SideEffects": [],
+   "Reliability": []
+  },
+  "session_types": [
+   "shell",
+   "meterpreter"
+  ],
+  "needs_cleanup": null,
+  "actions": []
+ }
+}

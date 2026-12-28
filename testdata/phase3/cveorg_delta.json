@@ -1,0 +1,23 @@
+[
+ {
+  "fetchTime": "2026-12-19T18:28:54.059Z",
+  "numberOfChanges": 17,
+  "new": [],
+  "updated": [
+   {
+    "cveId": "CVE-2024-3400",
+    "cveOrgLink": "https://www.cve.org/CVERecord?id=CVE-2024-3400",
+    "githubLink": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2024/3xxx/CVE-2024-3400.json",
+    "dateUpdated": "2026-12-19T18:28:54.059Z"
+   }
+  ],
+  "error": []
+ },
+ {
+  "fetchTime": "2020-01-01T00:00:00.000Z",
+  "numberOfChanges": 11,
+  "new": [],
+  "updated": [],
+  "error": []
+ }
+]

@@ -1,0 +1,1 @@
+{"document":{"title":"Path confusion vulnerability in GUI","category":"csaf_security_advisory"},"product_tree":{"branches":[{"name":"Fortinet PSIRT"}]},"vulnerabilities":[{"cve":"CVE-2026-142383","threats":[{"category":"impact","details":"Execute unauthorized code or commands"}]}]}

@@ -1,0 +1,15 @@
+# Builds
+/dist/
+/dune
+*.exe
+/.cache/
+/vendor/
+
+# Local data: never commit
+*.db
+*.db-*
+.env*
+/data/
+
+.DS_Store
+/.claude/
